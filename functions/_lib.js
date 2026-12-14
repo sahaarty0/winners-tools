@@ -22,6 +22,7 @@ export async function serveUi(env, urlVar, apiPath, request, ctx){
   const key = new Request(new URL(request.url).origin + '/__ui' + apiPath);
   let hit = await cache.match(key);
   if(hit) return hit;
+  if(!env[urlVar]) return new Response('Not configured',{status:503});
   const r = await fetch(env[urlVar], {redirect:'follow'});
   const w = await r.text();
   const m = w.match(/goog\.script\.init\("((?:[^"\\]|\\.)*)"/);
@@ -35,7 +36,7 @@ export async function serveUi(env, urlVar, apiPath, request, ctx){
     'X-Content-Type-Options':'nosniff',
     'Referrer-Policy':'no-referrer'
   }});
-  ctx.waitUntil(cache.put(key, res.clone()));
+  try{ctx.waitUntil(cache.put(key, res.clone()));}catch(e){}
   return res;
 }
 
