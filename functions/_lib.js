@@ -17,6 +17,12 @@ export function shim(apiPath){
   'window.google={script:{run:R(null,null),host:{close:function(){},setHeight:function(){},setWidth:function(){},editor:{focus:function(){}}}}};})();</script>';
 }
 
+// Optional per-tool layers, keyed by apiPath. serveUi keeps its 5 arguments; a tool with no entry
+// (e.g. /api/cv) is served byte-for-byte as before.
+const LAYERS = {
+  '/api/xray': {css:'/xray-pro.css', js:'/xray-pro.js'}
+};
+
 export async function serveUi(env, urlVar, apiPath, request, ctx){
   const cache = caches.default;
   const key = new Request(new URL(request.url).origin + '/__ui' + apiPath);
@@ -30,6 +36,13 @@ export async function serveUi(env, urlVar, apiPath, request, ctx){
   const html = JSON.parse(decodeJs(m[1])).userHtml || '';
   let out = html.replace(/<head[^>]*>/i, (h)=>h+shim(apiPath));
   if(out===html) out = shim(apiPath)+html;
+  const layer = LAYERS[apiPath];
+  if(layer){
+    const css = '<link rel="stylesheet" href="'+layer.css+'">';
+    const js = '<script src="'+layer.js+'" defer></script>';
+    out = out.replace(/<\/head>/i, css+'</head>');
+    out = /<\/body>/i.test(out) ? out.replace(/<\/body>/i, js+'</body>') : out+js;
+  }
   const res = new Response(out, {headers:{
     'Content-Type':'text/html; charset=utf-8',
     'Cache-Control':'public, max-age=300',
