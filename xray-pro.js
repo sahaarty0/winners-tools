@@ -746,7 +746,15 @@
             if (STATE.results[r]) return;
             var rep = null;
             if (single && roles.length === 1) rep = res;
-            else if (res) rep = jobRoleResult(res, r);
+            else if (res) {
+              var x = jobRoleResult(res, r);
+              /* per-role entries carry only salary + feedback; company and sources are job-level */
+              if (x && x.salary) rep = {
+                success: true, request: { jobTitle: r }, salary: x.salary, feedback: x.feedback || {},
+                company: res.company || {}, sources: res.sources || [], research: res.research
+              };
+              else rep = x;
+            }
             if (rep && (rep.error || isReport(rep))) acceptRole(r, rep.error ? { success: false, error: rep.error } : rep, gen);
             else if (st === 'running' && d.currentRole === r) {
               var row = STATE.rows[r] || {};
