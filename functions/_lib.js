@@ -47,12 +47,24 @@ export async function proxy(env, urlVar, allowed, request){
   let b; try{ b = await request.json(); }catch(e){ return j({ok:false,error:'Bad request'},400); }
   if(!b || allowed.indexOf(b.fn) < 0 || !Array.isArray(b.args)) return j({ok:false,error:'Unsupported'},400);
   try{
+    const started = Date.now();
     const r = await fetch(env[urlVar], {method:'POST', redirect:'follow',
       headers:{'Content-Type':'text/plain'},
       body: JSON.stringify({key: env.PROXY_KEY, fn: b.fn, args: b.args})});
     const t = await r.text();
-    try{ JSON.parse(t); }catch(e){ return j({ok:false,error:'Upstream error'},502); }
+    try{ JSON.parse(t); }catch(e){
+      // Always answer JSON, with enough detail to tell a gateway timeout from an Apps Script error page.
+      const secs = Math.round((Date.now()-started)/1000);
+      console.log('xray upstream non-JSON', b.fn, 'status', r.status, 'after', secs+'s', 'body:', t.slice(0,300));
+      const timeout = r.status===502 || r.status===504 || r.status===524;
+      return j({ok:false, error: timeout ? 'Upstream timeout' : 'Upstream error',
+        code: timeout ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_NON_JSON',
+        upstream_status: r.status, elapsed_seconds: secs}, 502);
+    }
     return new Response(t, {headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
-  }catch(e){ return j({ok:false,error:'Upstream unreachable'},502); }
+  }catch(e){
+    console.log('xray upstream unreachable', b.fn, String(e && e.message || e));
+    return j({ok:false,error:'Upstream unreachable',code:'UPSTREAM_UNREACHABLE'},502);
+  }
 }
 function j(o,s){ return new Response(JSON.stringify(o),{status:s||200,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}}); }
