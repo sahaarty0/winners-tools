@@ -386,9 +386,12 @@ The salary block now has three tabs: **Benchmark** (unchanged, from `benchmark_v
 - The three pay-movement sources (Mercer 2025 and 2026 expectation, Korn Ferry 2027) are listed with what each measures. They are not the same measure and are not presented as one series.
 - The PDF does not include the two new tabs.
 
-### Findings kept out of the figures
-- `build_market.js` reproduces all 43 gross-to-net pairs in the benchmark (worked examples, SME cells, 2024 base cells) exactly.
-- All 18 Large `band_2026` net cells equal `base_2024 net` x 1.3689, not the 2026 gross run through the table. They sit up to 2.8 percent above the table result. The file is left as it is; this needs an owner decision.
+### Benchmark v1.0.3: net corrected (20 December 2026, approved by the owner)
+- Large `band_2026` net cells were `base_2024 net` x 1.3689 in v1.0.2. They are now the 2026 gross taken through the conversion table, as the file's own basis says.
+- The conversion now applies Article 8 (Law 7 of 2024) in full: above 600,000 of annual net income the lower slices fall away class by class, and annual net income is rounded down to the nearest 10. v1.0.2 used one table for every income, which overstated net above about 54,000 gross a month. Two independent sources give the same class tables. The Gazette text itself was not opened.
+- 34 net cells changed (largest fall 3.2 percent, HR Manager and TA/Recruitment Manager Large ceilings). No gross, factor or ad band changed. Orderings and floors re-checked. Deployed as Apps Script Version 23.
+- Income tax brackets and the 20,000 exemption are unchanged since Law 7 of 2024. What changes on 1 January 2027 is employee insurance: 11.5 percent on a monthly insurable wage cap of 19,300. The benchmark (2026 basis) keeps 11 percent and 16,700; the Outlook 2027 tab uses the 2027 figures.
+- `build_market.js` reproduces all 61 gross-to-net pairs in the file exactly.
 - The 17 percent 2026 actual is taken from the benchmark's review log and was not re-checked against its original article.
 
 ### Tests
