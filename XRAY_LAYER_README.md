@@ -369,3 +369,27 @@ The sequential loop above is replaced. The primary role still runs through the p
 - Salary figures come from `benchmark_v7.json` (v1.0.2), read as given. The layer draws them from `salary.benchmark_view`; no figure is computed or rounded in the browser or the PDF.
 - Evidence states are words only, three of them: Single source, Estimated, Insufficient. The tool never opens company pages, so there is no higher state. No percentages anywhere.
 - Retry is click-only and runs one role.
+
+---
+
+## Outlook 2027 and Market sources tabs (20 December 2026, branch `xray-layer`)
+
+The salary block now has three tabs: **Benchmark** (unchanged, from `benchmark_v7.json` v1.0.2), **Outlook 2027** and **Market sources**.
+
+- `xray-market.js` sets `window.XRayMarket`. It is generated: `node tools/build_market.js /path/to/benchmark_v7.json > xray-market.js`. The layer loads it by script tag at runtime. If it fails to load, the page shows the benchmark alone, as before. `functions/_lib.js` is not touched and `/cv` is not affected.
+- **Outlook 2027 is a modelled scenario, not a measured figure.** It is the compiled data carried through published pay-movement factors:
+  - Large and multinational: `base_2024 gross` x 1.20 (Mercer Egypt, 2025 actual) x 1.17 (the benchmark's recorded 2026 actual) x 1.157 (Korn Ferry Global Rewards Pulse, June 2026, Egypt 2027 forecast). Chain multiplier 1.624428.
+  - SME and local: the December 2026 ads x 1.157 only.
+  - Net comes from the benchmark's own conversion table, applied to the rounded outlook gross. Every outlook gross is checked to be at or above the 8,500 statutory floor from 1 January 2027.
+  - The Outlook sits beside the locked chain (x 1.3689). It does not replace it and no benchmark figure is changed.
+- **Market sources** lists other published sources per role, with their range, basis and date, and says where the benchmark gross sits against each one (inside, overlaps, above, below). Paylab is used for HR Manager and HR Business Partner directly, HR Generalist as the nearest title for HR Specialist, and Personnel Manager as a weak proxy for HR Director. Titles with no source say so. Glassdoor, MaxisHR and Playroll are shown as reference only and feed no band.
+- The three pay-movement sources (Mercer 2025 and 2026 expectation, Korn Ferry 2027) are listed with what each measures. They are not the same measure and are not presented as one series.
+- The PDF does not include the two new tabs.
+
+### Findings kept out of the figures
+- `build_market.js` reproduces all 43 gross-to-net pairs in the benchmark (worked examples, SME cells, 2024 base cells) exactly.
+- All 18 Large `band_2026` net cells equal `base_2024 net` x 1.3689, not the 2026 gross run through the table. They sit up to 2.8 percent above the table result. The file is left as it is; this needs an owner decision.
+- The 17 percent 2026 actual is taken from the benchmark's review log and was not re-checked against its original article.
+
+### Tests
+`/tmp/jt/t3.js` (base suite) and `/tmp/jt/t5.js` (tabs: outlook numbers recomputed independently, source ranges, link attributes, no percent signs, keyboard, re-render, missing-data fallback).

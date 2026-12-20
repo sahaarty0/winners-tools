@@ -250,3 +250,21 @@ table.xp-t.two td:first-child,table.xp-t.two th:first-child{width:30%}
 .xp-roleline{font-weight:800;color:#15213d;font-size:13px;margin:2px 0 10px;padding:6px 10px;background:#f6f1e3;border-left:3px solid #c9a24a;border-radius:4px}
 table.xp-t td,table.xp-t td.num{white-space:pre-line}
 details.xp-how{margin-top:6px;font-size:12px;color:#5a6577}details.xp-how summary{cursor:pointer;font-weight:700;color:#3b4a63}
+
+/* ---------- tabs under the benchmark: Benchmark | Outlook 2027 | Market sources ---------- */
+.xp-tabs{display:flex;flex-direction:column;gap:12px}
+.xp-tabbar{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #e0e6ee}
+.xp-tabbtn{border:0;background:transparent;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:800;color:#737d8e;
+  cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.xp-tabbtn:hover{color:#15213d}
+.xp-tabbtn[aria-selected="true"]{color:#15213d;border-bottom-color:#c99b28}
+.xp-tabbtn:focus-visible{outline:2px solid #c99b28;outline-offset:2px;border-radius:6px}
+.xp-tabpanel[hidden]{display:none}
+.xp-tabbody{display:flex;flex-direction:column;gap:10px}
+.xp-src{border:1px solid #e0e6ee;border-radius:10px;padding:10px 12px;background:#fff;display:flex;flex-direction:column;gap:3px}
+.xp-src-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.xp-src-name{font-weight:800;color:#15213d;font-size:13px}
+.xp-src-fig{font-weight:800;color:#15213d;white-space:nowrap}
+.xp-outlook-t td.num{white-space:nowrap}
+@media print{.xp-tabpanel[hidden]{display:block!important}.xp-tabbar{display:none}}
+@media(max-width:640px){.xp-outlook-t{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
