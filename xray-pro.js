@@ -498,18 +498,18 @@
 
     var hw = el('details', 'xp-how');
     hw.appendChild(el('summary', '', 'How this outlook was built'));
+    hw.appendChild(el('div', 'xp-cell-ev', 'Large and multinational: ' + mk.factors.map(function (f) { return multText(f.mult); }).join(' ') + ' = ' + multText(mk.chainMultiplier.to2027.toFixed(3)) + '. SME and local: December 2026 ads ' + multText(mk.factors[2].mult) + '.'));
     mk.factors.forEach(function (f) {
+      if (OLDY.test([f.label, f.fact, f.source, f.note].join(' '))) return;
       var line = el('div', 'xp-cell-ev');
       line.appendChild(document.createTextNode(multText(f.mult) + ' · ' + f.label + '. ' + f.fact + ' Source: ' + f.source + '. ' + f.note + ' '));
       if (f.url) line.appendChild(linkNode(f.url, 'Open source'));
       hw.appendChild(line);
     });
-    hw.appendChild(el('div', 'xp-cell-ev', 'Large and multinational: 2024 survey ' + mk.factors.map(function (f) { return multText(f.mult); }).join(' ') + ' = ' + multText(mk.chainMultiplier.to2027.toFixed(3)) + '. SME and local: December 2026 ads ' + multText(mk.factors[2].mult) + '.'));
     var lv = data.large_multi && data.large_multi.level2026;
     if (lv) hw.appendChild(el('div', 'xp-cell-ev', 'For comparison, the Large figure at the end of 2026 on the first two factors only: ' + bandText(lv.net) + ' net.'));
     hw.appendChild(el('div', 'xp-cell-ev', 'Net is computed from gross with the published table, the same one the benchmark uses. Figures are rounded to whole EGP.'));
-    hw.appendChild(el('div', 'xp-cell-ev', mk.notes.sme));
-    hw.appendChild(el('div', 'xp-cell-ev', mk.lockedChain.note));
+    if (!OLDY.test(mk.notes.sme)) hw.appendChild(el('div', 'xp-cell-ev', mk.notes.sme));
     p.appendChild(hw);
     return p;
   }
@@ -555,7 +555,7 @@
       if (f.url) box.appendChild(linkNode(f.url, 'Open source'));
       p.appendChild(box);
     });
-    p.appendChild(el('div', 'xp-cell-sub', 'Job-level figures from licensed salary surveys are not openly published. JOBMASTER is the one already inside the benchmark.'));
+    p.appendChild(el('div', 'xp-cell-sub', 'Job-level figures from licensed salary surveys are not openly published.'));
     return p;
   }
 
