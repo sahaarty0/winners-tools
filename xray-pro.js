@@ -269,14 +269,18 @@
       if (!rep) return row;
       var b = benchmark(rep.salary);
       var first = b.available && b.cells.length ? b.cells[0] : null;
-      if (b.available) {
-        row.segment = b.cells.map(function (c) { return c.segLabel; }).join(' + ') || '—';
-        if (first && first.present) {
-          row.range = first.medianOnly ? fmt(first.central) + ' (median only)' : rangeStr(first.net) + ' net';
-          row.state = b.cells.map(function (c) { return c.present ? c.state : 'Insufficient'; }).join(' / ');
-        } else { row.range = 'No figure'; row.state = 'Insufficient'; }
+      if (b.available && b.cells.length) {
+        /* one line per segment, so each range sits next to its own segment name */
+        row.segment = b.cells.map(function (c) { return c.segLabel; }).join('\n');
+        row.range = b.cells.map(function (c) {
+          return c.present ? (c.medianOnly ? fmt(c.central) + ' (median only)' : rangeStr(c.net) + ' net') : 'No band for this title';
+        }).join('\n');
+        row.state = b.cells.map(function (c) { return c.present ? c.state : 'Insufficient'; }).join(' / ');
         row.match = (b.match && b.match.matched_title) ? b.match.matched_title : 'No match';
-      } else { row.segment = '—'; row.range = 'No figure'; row.state = 'Insufficient'; row.match = 'No match'; }
+        row.byseg = b.cells.map(function (c) {
+          return c.segLabel + ': ' + (c.present ? (c.medianOnly ? fmt(c.central) + ' (median only)' : rangeStr(c.net) + ' net') : 'no band for this title');
+        });
+      } else { row.segment = '—'; row.range = 'No figure'; row.state = 'Insufficient'; row.match = 'No match'; row.byseg = []; }
       row.mentions = passedMentions(rep.salary).length;
       row.sources = (rep.sources || []).length;
       return row;
@@ -507,6 +511,8 @@
     if (old) old.parentNode.removeChild(old);
     var box = el('div', 'xp-salary');
     box.setAttribute('data-xp-new', '1');
+    var rl = (STATE.roles && STATE.roles[0]) || (XM.benchmark(m.salary).match && XM.benchmark(m.salary).match.requested_title) || '';
+    if (rl) box.appendChild(el('div', 'xp-roleline', 'Role: ' + rl + (STATE.roles && STATE.roles.length > 1 ? ' (primary role)' : '')));
     box.appendChild(benchmarkBlock(m));
     var d = disclosedBlock(m);
     if (d) box.appendChild(d);
@@ -937,7 +943,7 @@
 
   function rowFromReport(role, rep) {
     var row = XM.compareRow(role, { status: 'done', report: rep });
-    setRow(role, { state: 'done', range: row.range + (row.segment ? ' · ' + row.segment : '') });
+    setRow(role, { state: 'done', range: (row.byseg && row.byseg.length ? row.byseg.join('\n') : row.range) });
   }
 
   function isReport(d) { return !!d && d.success === true && !!d.salary; }

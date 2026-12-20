@@ -245,3 +245,7 @@ table.xp-t.two td:first-child,table.xp-t.two th:first-child{width:30%}
 .xp-sub{font-size:12px;font-weight:800;color:#15213d;margin:2px 0 6px}
 .xp-srcrefs{margin:4px 0 8px;font-size:9.5px;line-height:1.5;word-break:break-all}
 .xp-srcrefs a{display:block;color:#1d4f9f;text-decoration:none}
+
+.xp-compare-t td{white-space:pre-line}.xp-compare-t td.num{white-space:pre-line}.xp-row-state{white-space:pre-line}
+.xp-roleline{font-weight:800;color:#15213d;font-size:13px;margin:2px 0 10px;padding:6px 10px;background:#f6f1e3;border-left:3px solid #c9a24a;border-radius:4px}
+table.xp-t td,table.xp-t td.num{white-space:pre-line}
