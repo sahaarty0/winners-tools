@@ -329,6 +329,15 @@
   /* 1. Evidence, benchmark and characterisation on the page             */
   /*    (three evidence states, words only; no percentages)               */
   /* ------------------------------------------------------------------ */
+  /* The tool never opens company pages: a backend identity status of CONFIRMED is shown as 'matched in search excerpts'. */
+  function idStateText(st) {
+    var u = String(st || 'UNVERIFIED').toUpperCase();
+    if (u === 'CONFIRMED' || u === 'LIKELY') return 'matched in search excerpts';
+    if (u === 'AMBIGUOUS') return 'ambiguous';
+    return 'not verified';
+  }
+  function noConfirm(t) { return String(t).replace(/\bconfirmed\b/gi, 'verified'); }
+
   function stateChip(word) {
     var slug = String(word || 'Insufficient').toLowerCase().replace(/\s+/g, '-');
     return el('span', 'xp-state xp-state-' + slug, word || 'Insufficient');
@@ -518,7 +527,7 @@
     box.setAttribute('data-xp-new', '1');
     var idState = XM.stateOf('identity', { status: m.company.identity_status, sources: m.companyEvidence });
     var head = el('div', 'xp-cell-top');
-    head.appendChild(el('span', 'xp-cell-label', 'Identity · ' + (m.company.identity_status || 'UNVERIFIED')));
+    head.appendChild(el('span', 'xp-cell-label', 'Identity · ' + idStateText(m.company.identity_status)));
     head.appendChild(stateChip(idState));
     box.appendChild(head);
     var chs = XM.characterisation(m.company);
@@ -596,7 +605,7 @@
       rows.appendChild(r);
     }
     var idWord = XM.stateOf('identity', { status: m.company.identity_status, sources: m.companyEvidence });
-    row('Company identity', idWord, 'Status ' + (m.company.identity_status || 'UNVERIFIED') + '. ' + (m.company.notes || 'Identity was not verified against a company-owned source.'), m.companyEvidence);
+    row('Company identity', idWord, 'Identity: ' + idStateText(m.company.identity_status) + '. ' + noConfirm(m.company.notes || 'Identity was not verified against a company-owned source.'), m.companyEvidence);
     var chs = XM.characterisation(m.company);
     var known = chs.filter(function (a) { return a.status !== 'UNKNOWN'; }).length;
     row('Company characterisation', known ? (known >= 2 ? 'Estimated' : 'Single source') : 'Insufficient',
@@ -1174,6 +1183,7 @@
       var v = t.nodeValue;
       if (!v || !v.trim()) continue;
       if (XM.containsBanned(v)) { t.nodeValue = v.replace(/most\s*probable\s*offer|probable\s*offer/ig, 'Estimated range'); }
+      if (/confirm/i.test(v)) { t.nodeValue = v.replace(/confirmed\s+company\s+salary/ig, 'Company-disclosed salary').replace(/a\s+confirmed\s+offer/ig, 'an offer').replace(/\bconfirmed\b/ig, 'verified'); v = t.nodeValue; }
       if (v.length < 60 && /\d{1,3}\s*%/.test(v) && (/confidence|score|match|low|moderate|high/i.test(v) || /^\s*\d{1,3}\s*%\s*$/.test(v))) drop.push(t);
     }
     drop.forEach(function (n) { n.nodeValue = n.nodeValue.replace(/\s*[(\[]?\s*\d{1,3}\s*%\s*[)\]]?/g, '').replace(/\s*[•·-]\s*(low|moderate|high)\s*$/i, ''); });
