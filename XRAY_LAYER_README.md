@@ -355,3 +355,17 @@ The sequential loop above is replaced. The primary role still runs through the p
 8. The backend researches the company (identity, feedback, benefits) once per job and reuses it for the
    other roles. The primary role's run is separate, so a report with extras costs two company passes in
    total, not one per role.
+
+---
+
+## Handoff v5 update (20 December 2026, branch `xray-layer`)
+
+- `serveUi(env, urlVar, apiPath, request, ctx)` still has **five** arguments.
+- `LAYERS` has one entry: `const LAYERS = { '/api/xray': { css: '/xray-pro.css', js: '/xray-pro.js' } };`
+  `/api/cv` has no entry and is served as before.
+- `shim(apiPath, rich)` takes a second argument. `rich` is true only when `LAYERS[apiPath]` exists. The rich shim reads `error.message` and sets `error.code`. The `/cv` shim is byte-identical to the old one.
+- `proxy()` aborts the upstream call at 125 s. For `/api/xray` it always answers JSON: `{ok:true,result}` or `{ok:false,error:{code,message}}` (`UPSTREAM_TIMEOUT`, `UPSTREAM_NON_JSON`, `UPSTREAM_UNREACHABLE`, `UPSTREAM_ERROR`, `FORBIDDEN`, `BAD_REQUEST`, `UNSUPPORTED`). `/cv` keeps its old shape.
+- The page shows at most **2** roles (`MAX_ROLES = 2`). The backend limit stays 4.
+- Salary figures come from `benchmark_v7.json` (v1.0.2), read as given. The layer draws them from `salary.benchmark_view`; no figure is computed or rounded in the browser or the PDF.
+- Evidence states are words only: Confirmed, Single source, Estimated, Insufficient. No percentages anywhere.
+- Retry is click-only and runs one role.

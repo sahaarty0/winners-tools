@@ -17,9 +17,9 @@
   var PAGE_W = 794, PAGE_H = 1123;
   var LOGO = '/xray-logo.png';
   var BRAND = 'Winners Business Consultation & Training Services';
-  var DISCLAIMER = 'Public sources only. Ranges marked ESTIMATED come from the Winners Market Benchmark ' +
-    '(an internal benchmark, not a public salary survey). Published mentions are individual observations, ' +
-    'not a survey. Verify every figure before using it in an offer or a decision.';
+  var DISCLAIMER = 'Public sources only. Ranges are estimates for the job title in a company segment, taken from the Winners ' +
+    'benchmark file; they are not what this employer pays. Collected figures are individual observations, not a survey. ' +
+    'Verify every figure before using it in an offer or a decision.';
 
   /* ---------------- helpers ---------------- */
   function el(tag, cls, text) {
@@ -145,22 +145,16 @@
     body.appendChild(unit);
     if (this.used() > body.clientHeight - 6 && body.children.length > 1) {
       body.removeChild(unit);
+      var prev = body.lastElementChild;
+      var carry = (prev && prev.getAttribute('data-keep')) ? body.removeChild(prev) : null;
       this.page();
+      if (carry) this.cur.body.appendChild(carry);
       this.cur.body.appendChild(unit);
     }
     if (keepWithNext) unit.setAttribute('data-keep', '1');
     return unit;
   };
   Packer.prototype.finish = function () {
-    /* avoid an orphan heading at the bottom of a page */
-    for (var i = 0; i < this.pages.length - 1; i++) {
-      var body = this.pages[i].body;
-      var last = body.lastElementChild;
-      if (last && last.getAttribute('data-keep')) {
-        body.removeChild(last);
-        this.pages[i + 1].body.insertBefore(last, this.pages[i + 1].body.firstChild);
-      }
-    }
     var total = this.pages.length;
     this.pages.forEach(function (p, i) {
       p.rf.textContent = 'Page ' + (i + 1) + ' of ' + total;
@@ -168,6 +162,85 @@
   };
 
   /* ---------------- document ---------------- */
+  var XM = window.XRayModel;
+
+  function stateBadge(st) {
+    var k = st === 'Confirmed' ? 'ok' : st === 'Insufficient' ? 'na' : st === 'Single source' ? 'warn' : 'gold';
+    return badge(st, k);
+  }
+  function linkLine(u) {
+    var a = el('a', 'xp-link', u); a.href = u; return a;
+  }
+
+  /* one benchmark section for one report (drawn from the shared model, never computed here) */
+  function benchUnits(salary, heading) {
+    var units = [];
+    var b = XM.benchmark(salary);
+    var sec = el('div', 'xp-sec');
+    sec.appendChild(secTitle(heading));
+    if (!b.available) {
+      sec.appendChild(el('p', 'xp-lead', b.message));
+      units.push(sec);
+    } else {
+      sec.appendChild(el('p', 'xp-lead', b.label + ' · ' + (b.cells[0] ? 'monthly net, gross beside it' : '')));
+      if (b.notice) sec.appendChild(el('p', 'xp-lead', b.notice));
+      if (b.substitution) sec.appendChild(el('p', 'xp-lead', b.substitution));
+      units.push(sec);
+      b.cells.forEach(function (c) {
+        var box = el('div', 'xp-sec');
+        var rows = [];
+        rows.push(['Segment', c.segLabel + (c.headline ? ' (headline)' : '')]);
+        rows.push(['Evidence state', stateBadge(c.state)]);
+        if (c.present) {
+          rows.push(['Estimated net range', c.medianOnly ? XM.fmt(c.central) + ' EGP (median only)' : XM.rangeStr(c.net) + ' EGP']);
+          rows.push(['Central (net)', XM.fmt(c.net && c.net.central) + ' EGP']);
+          rows.push(['Gross range', c.medianOnly ? XM.fmt(c.gross && c.gross.central) + ' EGP (median only)' : XM.rangeStr(c.gross) + ' EGP']);
+          rows.push(['Vintage', c.vintage]);
+          if (c.levelLine) rows.push(['Level in the source', c.levelLine]);
+          if (c.cellLabel) rows.push(['Cell label', c.cellLabel]);
+          if (c.countLine) rows.push(['Evidence count', c.countLine + (c.note ? ' · ' + c.note : '')]);
+          if (c.evidence) rows.push(['Evidence', c.evidence]);
+          c.detail.forEach(function (d) { rows.push(['Detail', d]); });
+        } else {
+          rows.push(['Figure', c.note || 'No figure for this segment']);
+        }
+        box.appendChild(table(['Item', 'Value'], rows));
+        if (c.sources && c.sources.length) {
+          var sl = el('div', 'xp-srcrefs');
+          c.sources.forEach(function (x) { sl.appendChild(linkLine(x.url || x)); });
+          box.appendChild(sl);
+        }
+        units.push(box);
+      });
+      b.absent.forEach(function (a) {
+        var box = el('div', 'xp-sec');
+        box.appendChild(el('p', 'xp-lead', a.segLabel + ': ' + a.text));
+        units.push(box);
+      });
+      var tail = el('div', 'xp-sec');
+      tail.appendChild(el('p', 'xp-lead', b.under));
+      tail.appendChild(el('p', 'xp-lead', XM.matchLine(b.match)));
+      if (b.disagreement) tail.appendChild(el('p', 'xp-lead', b.disagreement));
+      if (b.floor && b.floor.amount_egp) tail.appendChild(el('p', 'xp-lead', 'Statutory floor: ' + XM.fmt(b.floor.amount_egp) + ' EGP per month' + (b.floor.effective_date ? ', effective ' + b.floor.effective_date : '') + '.'));
+      units.push(tail);
+    }
+    /* collected figures, filtered a second time here (D4) */
+    var m = XM.passedMentions(salary);
+    var rc = XM.rejectedCount(salary);
+    var fs = el('div', 'xp-sec');
+    fs.appendChild(el('div', 'xp-sub', 'Collected public figures'));
+    if (!m.length) fs.appendChild(el('p', 'xp-lead', 'Evidence is insufficient. No collected public figure passed the checks.'));
+    else {
+      fs.appendChild(table(['Figure', 'Source', 'Published'], m.map(function (x) {
+        return [XM.fmt(x.monthly_min) + ' – ' + XM.fmt(x.monthly_max) + ' ' + (x.currency || 'EGP') + ' / month',
+          x.source_title || x.source_url || 'Public source', pubDate(x.publication_date)];
+      })));
+    }
+    if (rc > 0) fs.appendChild(el('p', 'xp-lead', rc + (rc === 1 ? ' figure was' : ' figures were') + ' extracted and rejected.'));
+    units.push(fs);
+    return units;
+  }
+
   function build(result, stage, opts) {
     var company = result.company || {};
     var salary = result.salary || {};
@@ -175,20 +248,13 @@
     var req = result.request || {};
     var research = result.research || {};
     var roleRows = (opts && Array.isArray(opts.roles)) ? opts.roles : [];
+    var reports = (opts && Array.isArray(opts.reports)) ? opts.reports : [];
     var sources = Array.isArray(result.sources) ? result.sources : [];
-    var pres = salary.presentation || {};
-    var audit = salary.evidence_audit || {};
-    var mentions = Array.isArray(pres.published_salary_mentions) ? pres.published_salary_mentions : [];
-    var tiers = salary.salary_tiers || {};
-    var cur = salary.currency || 'EGP';
     var companyName = company.canonical_name || req.company || 'Company';
-    var byId = {};
-    sources.forEach(function (s) { if (s && s.id != null) byId[s.id] = s; });
+    var reportId = 'XRAY-' + slug(companyName).toUpperCase().slice(0, 14) + '-' + isoToday().replace(/-/g, '');
+    var multi = roleRows.length > 1;
 
-    if (!stage) {
-      stage = el('div', 'xp-doc');
-      stage.id = 'xp-doc-stage';
-    }
+    if (!stage) { stage = el('div', 'xp-doc'); stage.id = 'xp-doc-stage'; }
 
     /* ---------- cover ---------- */
     var cover = el('div', 'xp-page xp-cover');
@@ -200,11 +266,12 @@
     band.appendChild(el('div', 'xp-cover-kicker', 'Company X-Ray'));
     band.appendChild(el('div', 'xp-cover-name', companyName));
     band.appendChild(el('div', 'xp-cover-role',
-      [req.jobTitle, [req.city, req.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || 'Salary & employee-feedback intelligence'));
+      (multi ? roleRows.map(function (r) { return r.role; }).join(' · ') : req.jobTitle || 'Salary & employee-feedback intelligence') +
+      ([req.city, req.country].filter(Boolean).length ? ' · ' + [req.city, req.country].filter(Boolean).join(', ') : '')));
     cover.appendChild(band);
 
     var main = el('div', 'xp-cover-main');
-    main.appendChild(el('div', 'xp-cover-sub', 'Evidence & Confidence Report'));
+    main.appendChild(el('div', 'xp-cover-sub', 'Evidence & Estimated-Range Report'));
     var facts = el('div', 'xp-cover-facts');
     function fact(k, v) {
       var f = el('div', 'xp-fact');
@@ -214,268 +281,97 @@
     }
     facts.appendChild(fact('Prepared by', BRAND));
     facts.appendChild(fact('Generated', niceDate(new Date())));
-    facts.appendChild(fact('Sector', req.sector || company.industry || 'Not stated'));
-    facts.appendChild(fact('Location', [req.city, req.country].filter(Boolean).join(', ') || company.main_location || '—'));
-    facts.appendChild(fact('Experience level', req.experienceLevel || salary.inferred_seniority || '—'));
-    facts.appendChild(fact('Research depth', (research.depth || req.depth || '—') + (research.searchesExecuted ? ' · ' + research.searchesExecuted + ' searches' : '')));
+    facts.appendChild(fact('Report id', reportId));
+    facts.appendChild(fact('Roles in this report', String(multi ? roleRows.length : 1)));
+    facts.appendChild(fact('Location', [req.city, req.country].filter(Boolean).join(', ') || '—'));
     facts.appendChild(fact('Sources analysed', sources.length + (sources.length === 1 ? ' source' : ' sources')));
-    facts.appendChild(fact('Report id', 'XRAY-' + slug(companyName).toUpperCase().slice(0, 14) + '-' + isoToday().replace(/-/g, '')));
     main.appendChild(facts);
+
     var toc = el('div', 'xp-cover-toc');
     toc.appendChild(el('div', 'xp-cover-sub', 'Contents'));
     var tocGrid = el('div', 'xp-toc-grid');
-    ['01  Executive summary', '02  Evidence & confidence', '03  Salary intelligence',
-     '04  Published public salary mentions', '05  Employee feedback & benefits', '06  Sources & methodology']
+    ['01  Company characterisation', '02  ' + (multi ? 'Role comparison' : 'Estimated range'),
+     '03  Estimated range by role and segment', '04  Collected public figures',
+     '05  Employee feedback', '06  Sources & methodology']
       .forEach(function (t) { tocGrid.appendChild(el('div', 'xp-toc-item', t)); });
     toc.appendChild(tocGrid);
     main.appendChild(toc);
-    var glance = el('div', 'xp-cover-glance');
-    glance.appendChild(kpi('Probable offer (ESTIMATED)', rangeText(salary.most_probable_offer, cur),
-      annual(salary.most_probable_offer, cur)));
-    glance.appendChild(kpi('Evidence', sources.length + ' sources',
-      sources.filter(function (x) { return !!x.date; }).length + ' with a publication date'));
-    glance.appendChild(kpi('Employee feedback', cap(clean(feedback.overall_signal || 'insufficient')),
-      'public employee-review evidence'));
-    main.appendChild(glance);
+
     var coverNote = el('div', 'xp-cover-note');
     coverNote.appendChild(el('b', '', 'How to read this report. '));
     coverNote.appendChild(document.createTextNode(
-      'Every figure is either linked to the public source it came from, with its publication date, or marked ESTIMATED ' +
-      'because it comes from the Winners internal benchmark. Sections the tool could not evidence are labelled ' +
-      '"not scored" instead of being given a confidence number.'));
+      'Every salary range here is an estimate for the job title in a company segment. It is not what this employer pays. ' +
+      'Evidence is described in words: Confirmed, Single source, Estimated or Insufficient. The report carries no percentage scores.'));
     main.appendChild(coverNote);
     cover.appendChild(main);
+    var cf = el('div', 'xp-pfoot');
+    cf.appendChild(el('div', 'lf', DISCLAIMER));
+    var crf = el('div', 'rf', '');
+    cf.appendChild(crf);
+    cover.appendChild(cf);
     stage.appendChild(cover);
 
     var pack = new Packer(stage, { short: companyName });
 
-    /* ---------- 1. executive summary ---------- */
+    /* ---------- 1. characterisation ---------- */
     var s1 = el('div', 'xp-sec');
-    s1.appendChild(secTitle('Executive summary'));
+    s1.appendChild(secTitle('Company characterisation'));
     s1.appendChild(el('p', 'xp-lead',
-      'This report summarises what public sources say about pay and employee experience at ' + companyName +
-      ' for the role of ' + (req.jobTitle || 'the selected role') +
-      (req.city ? ' in ' + req.city : '') + '. It is built from ' + sources.length +
-      ' public search results collected on ' + niceDate(new Date()) + '.'));
-    var kpis = el('div', 'xp-kpis');
-    kpis.appendChild(kpi('Probable offer',
-      rangeText(salary.most_probable_offer, cur),
-      annual(salary.most_probable_offer, cur) + ' · ' + (salary.most_probable_offer && salary.most_probable_offer.pay_basis_label || 'NET')));
-    kpis.appendChild(kpi('Public evidence',
-      sources.length + ' sources',
-      sources.filter(function (s) { return !!s.date; }).length + ' with a publication date'));
-    kpis.appendChild(kpi('Employee feedback',
-      String(feedback.overall_signal || 'INSUFFICIENT').replace(/_/g, ' '),
-      clean(feedback.status || 'insufficient public feedback')));
-    s1.appendChild(kpis);
+      'What public sources say about ' + companyName + '. Size is never inferred from sector, title, salary or website styling. ' +
+      'Each attribute shows how far the evidence goes, in words.'));
+    s1.appendChild(table(['Attribute', 'Value', 'Status', 'Evidence'], XM.characterisation(company).map(function (c) {
+      return [c.label, c.value, c.status, c.evidence + (c.date ? ' · ' + c.date : '')];
+    })));
     pack.add(s1);
 
-    /* ---------- 2. evidence & confidence ---------- */
-    var s2 = el('div', 'xp-sec');
-    s2.appendChild(secTitle('Evidence & confidence'));
-    s2.appendChild(el('p', 'xp-lead',
-      'Confidence is reported exactly as the tool scored it. Where the server returned no score, the section says ' +
-      '"not scored" and shows the evidence that is actually behind it, so a blank section is never mistaken for a weak number.'));
-    var evRows = [];
-    var companyEvidence = (Array.isArray(company.evidence_ids) ? company.evidence_ids : [])
-      .map(function (id) { return byId[id]; }).filter(Boolean);
-    evRows.push([
-      'Company identity',
-      company.confidence_score == null ? badge('Not scored', 'na') : badge(company.confidence_score + '%', company.confidence_score >= 60 ? 'ok' : 'warn'),
-      (company.identity_status || 'UNVERIFIED') + ' · ' + (company.notes || 'identity not verified against a company source'),
-      companyEvidence.slice(0, 10).map(function (s) { return 'S' + s.id; }).join(', ') || '—'
-    ]);
-    var rejected = audit.rejected_count || audit.excluded_count || 0;
-    evRows.push([
-      'Salary intelligence',
-      salary.confidence_score == null ? badge('Not scored', 'na') : badge(salary.confidence_score + '%', salary.confidence_score >= 60 ? 'ok' : 'warn'),
-      (salary.winners_benchmark && salary.winners_benchmark.label ? salary.winners_benchmark.label + ' (internal benchmark) + ' : '') +
-        mentions.length + ' published public mention' + (mentions.length === 1 ? '' : 's') +
-        (rejected ? ' · ' + rejected + ' extracted figure' + (rejected === 1 ? '' : 's') + ' rejected by the audit' : ''),
-      mentions.map(function (m) { return 'S' + (m.evidence_id || '?'); }).join(', ') || '—'
-    ]);
-    evRows.push([
-      'Employee feedback',
-      feedback.confidence_score == null ? badge('Not scored', 'na') : badge(feedback.confidence_score + '%', feedback.confidence_score >= 60 ? 'ok' : 'warn'),
-      (feedback.limitations && feedback.limitations[0]) ? cap(feedback.limitations[0]) : cap(clean(feedback.status || 'insufficient')),
-      '—'
-    ]);
-    s2.appendChild(table(['Section', 'Server confidence', 'Evidence behind it', 'Sources'], evRows));
-    pack.add(s2);
-
-    /* ---------- 3. what was asked ---------- */
-    var s3 = el('div', 'xp-sec');
-    s3.appendChild(secTitle('What was asked, and how it was researched'));
-    s3.appendChild(table(['Input', 'Value'], [
-      ['Company', companyName],
-      ['Target role', req.jobTitle || '—'],
-      ['Sector', req.sector || '—'],
-      ['Location', [req.city, req.country].filter(Boolean).join(', ') || '—'],
-      ['Experience level', req.experienceLevel || salary.inferred_seniority || '—'],
-      ['Research depth', research.depth || req.depth || '—'],
-      ['Searches executed', research.searchesExecuted != null ? String(research.searchesExecuted) : '—'],
-      ['Unique evidence items', research.uniqueEvidenceItems != null ? String(research.uniqueEvidenceItems) : String(sources.length)],
-      ['Verification level', String(salary.source_verification || 'unverified').replace(/_/g, ' ').toLowerCase()],
-      ['Run time', research.durationSeconds != null ? research.durationSeconds + ' seconds' : '—']
-    ]));
-    pack.add(s3);
-
-    /* ---------- 3b. role comparison (only when more than one role) ---------- */
-    if (roleRows.length > 1) {
-      pack.page();
+    /* ---------- 2. comparison (one row per role) ---------- */
+    if (multi) {
       var sc = el('div', 'xp-sec');
       sc.appendChild(secTitle('Role comparison'));
       sc.appendChild(el('p', 'xp-lead',
-        'Each role was researched separately against the same company, city, sector and experience level. ' +
-        'The ranges are the Winners Market Benchmark for each matched title and are ESTIMATED. Public mentions are ' +
-        'counted per role, never merged into one figure.'));
+        'One row per role, researched against the same company and city. Ranges are estimates for the title in the segment shown. ' +
+        'They are not what this employer pays.'));
       if (opts && opts.pending > 0) sc.appendChild(el('p', 'xp-lead',
-        opts.pending + ' additional role(s) were still running when this PDF was created and are not included.'));
-      var crows = roleRows.map(function (r) {
-        if (!r || r.failed) {
-          return [r && r.role || 'Role', badge('Research failed', 'bad'), r && r.why || '', '', '', '', ''];
-        }
-        return [
-          r.role + (r.primary ? ' (primary)' : ''),
-          r.range, r.annual, r.basis || '',
-          String(r.mentions) + (r.checked ? ' (' + r.checked + ' checked)' : ''),
-          r.conf == null ? badge('Not scored', 'na') : badge(r.conf + '%', r.conf >= 60 ? 'ok' : 'warn'),
-          String(r.sources)
-        ];
-      });
-      sc.appendChild(table(['Role', 'Monthly range', 'Annual', 'Pay basis', 'Public mentions', 'Confidence', 'Sources'], crows));
-      sc.appendChild(el('p', 'xp-lead',
-        'A role with no public mention still gets a benchmark range. That range is an estimate for the title, ' +
-        'not evidence about this employer.'));
+        opts.pending + ' additional role(s) were still running when this PDF was created and are shown as still running.'));
+      sc.appendChild(table(['Role', 'Segment', 'Estimated range (net)', 'State', 'Title match', 'Public figures', 'Sources'],
+        roleRows.map(function (r) {
+          if (r.status && r.status !== 'done') {
+            var why = r.status === 'failed' ? ('Research failed' + (r.error ? ': ' + r.error : '')) : (r.status + ' – still running');
+            return [r.role, '—', why, '—', '—', '—', '—'];
+          }
+          return [r.role + (r.primary ? ' (primary)' : ''), r.segment, r.range, r.state, r.match, String(r.mentions), String(r.sources)];
+        })));
       pack.add(sc);
     }
 
-    /* ---------- 4. salary ---------- */
-    var s4 = el('div', 'xp-sec');
-    s4.appendChild(secTitle('Salary intelligence'));
-    s4.appendChild(el('p', 'xp-lead',
-      'Ranges below are the Winners Market Benchmark for the matched title, adjusted for the local market and the sector. ' +
-      'They are ESTIMATED: an internal benchmark, not a public survey of this employer. Public mentions are shown separately, ' +
-      'each with its own source and date.'));
-    var salKpis = el('div', 'xp-kpis');
-    salKpis.appendChild(kpi('Probable offer', rangeText(salary.most_probable_offer, cur), annual(salary.most_probable_offer, cur)));
-    salKpis.appendChild(kpi('Strong candidate', rangeText(salary.strong_candidate_range, cur),
-      salary.strong_candidate_range && salary.strong_candidate_range.tier || ''));
-    salKpis.appendChild(kpi('Confirmed company salary',
-      salary.confirmed_company_salary && salary.confirmed_company_salary.available ? rangeText(salary.confirmed_company_salary, cur) : 'Not disclosed',
-      'publicly disclosed company evidence only'));
-    s4.appendChild(salKpis);
-    s4.appendChild(el('div', '', '')).style.height = '10px';
-    var tierRows = [];
-    [['local', 'SMEs & local companies'], ['mid', 'Mid-size companies'], ['large', 'Large & multinational (gross)'],
-     ['large_net', 'Large & multinational (net equivalent)']].forEach(function (pair) {
-      var t = tiers[pair[0]];
-      if (!t) return;
-      tierRows.push([pair[1], rangeText(t, cur), annual(t, cur), (t.pay_basis_label || '—')]);
+    /* ---------- 3. estimated range per role ---------- */
+    var perRole = reports.length ? reports : [{ role: req.jobTitle || 'Role', report: result }];
+    perRole.forEach(function (r) {
+      if (!r || !r.report) return;
+      var rep = r.report;
+      var heading = 'Estimated range · ' + (r.role || (rep.request && rep.request.jobTitle) || 'Role');
+      var units = benchUnits(rep.salary || {}, heading);
+      units.forEach(function (u, i) { pack.add(u, i === 0); });
     });
-    if (salary.market_range) {
-      tierRows.push(['Local market range (used for the offer)',
-        rangeText(salary.market_range, cur), annual(salary.market_range, cur),
-        salary.market_range.pay_basis_label || '—']);
-    }
-    s4.appendChild(table(['Tier', 'Monthly', 'Annual', 'Pay basis'], tierRows));
-    var bench = salary.winners_benchmark || {};
-    if (bench.matched_title) {
-      s4.appendChild(el('p', 'xp-lead',
-        'Benchmark basis: matched title "' + bench.matched_title + '"' +
-        (bench.experience_band ? ' · ' + bench.experience_band + ' level' : '') +
-        (bench.sector ? ' · sector ' + bench.sector : '') +
-        (bench.public_signals ? ' · ' + bench.public_signals + ' public signal(s) in the benchmark' : '') + '.'));
-    }
-    var reg = salary.regulatory_context;
-    if (reg && reg.amount_egp) {
-      var regBox = el('div', 'xp-disc');
-      regBox.appendChild(el('b', '', 'Statutory floor: '));
-      regBox.appendChild(document.createTextNode(
-        (reg.reference || 'Statutory minimum wage') + ' — ' + money(reg.amount_egp, 'EGP') +
-        ' per month, effective ' + (reg.effective_date || '—') + '. ' + (reg.note || '')));
-      s4.appendChild(regBox);
-    }
-    pack.add(s4);
 
-    /* ---------- 5. published mentions ---------- */
-    var s5 = el('div', 'xp-sec');
-    s5.appendChild(secTitle('Published public salary mentions'));
-    if (!mentions.length) {
-      s5.appendChild(el('p', 'xp-lead', 'No public salary figure passed the evidence audit for this role and location.'));
-    } else {
-      s5.appendChild(el('p', 'xp-lead',
-        'Each line is one public mention, not a survey result. Pay basis is often unstated, so these figures are shown ' +
-        'for context and are not mixed into the range above.'));
-      var mRows = mentions.map(function (m) {
-        return [
-          money(m.monthly_min, m.currency) + ' – ' + money(m.monthly_max, m.currency) + ' / month',
-          m.source_title || 'Public source',
-          pubDate(m.publication_date),
-          m.current_source_page_verified ? badge('Page checked', 'ok') : badge('Page not checked', 'warn')
-        ];
-      });
-      s5.appendChild(table(['Figure', 'Source', 'Published', 'Verification'], mRows));
-    }
-    if (audit.reason_counts) {
-      var rejRows = Object.keys(audit.reason_counts).map(function (k) {
-        return [clean(k), String(audit.reason_counts[k])];
-      });
-      s5.appendChild(el('p', 'xp-lead', 'Figures the audit rejected (so they never reach the range above):'));
-      s5.appendChild(table(['Reason', 'Count'], rejRows));
-    }
-    pack.add(s5);
-
-    /* ---------- 6. feedback ---------- */
+    /* ---------- 5. feedback ---------- */
     var s6 = el('div', 'xp-sec');
     s6.appendChild(secTitle('Employee feedback'));
-    var fbLine = 'Status: ' + cap(clean(feedback.status || 'insufficient')) + '.';
-    if (feedback.survey_classification) fbLine += ' ' + cap(clean(feedback.survey_classification)) + '.';
+    var fb = XM.stateOf('feedback', { status: feedback.status, independent: feedback.independent_sources || 0 });
+    var fbLine = 'Evidence state: ' + fb + '.';
     if (feedback.limitations && feedback.limitations.length) fbLine += ' ' + feedback.limitations.join(' ');
     s6.appendChild(el('p', 'xp-lead', fbLine));
     var cat = feedback.categories || {};
     var catRows = Object.keys(cat).map(function (k) { return [clean(k), clean(cat[k])]; });
-    if (catRows.length) s6.appendChild(table(['Dimension', 'Signal'], catRows));
+    if (catRows.length && fb !== 'Insufficient') s6.appendChild(table(['Dimension', 'Signal'], catRows));
     pack.add(s6);
 
-    /* ---------- 7. benefits ---------- */
-    var ben = Array.isArray(salary.benefits) ? salary.benefits : [];
-    var s7 = el('div', 'xp-sec');
-    s7.appendChild(secTitle('Benefits evidence'));
-    if (!ben.length) {
-      s7.appendChild(el('p', 'xp-lead', 'No publicly verified benefits were found.'));
-    } else {
-      s7.appendChild(table(['Benefit', 'Verification', 'Note', 'Sources'], ben.map(function (b) {
-        return [b.benefit || '—',
-          b.verification === 'CONFIRMED' ? badge('Confirmed', 'ok') : b.verification === 'LIKELY' ? badge('Estimated', 'gold') : badge(b.verification || 'Unverified', 'na'),
-          b.note || '—',
-          (b.evidence_ids || []).map(function (id) { return 'S' + id; }).join(', ') || '—'];
-      })));
-    }
-    pack.add(s7);
-
-    /* ---------- 8. company snapshot ---------- */
-    var s8 = el('div', 'xp-sec');
-    s8.appendChild(secTitle('Company snapshot'));
-    s8.appendChild(table(['Fact', 'Value', 'Sources'], [
-      ['Legal / trading name', companyName, '—'],
-      ['Identity status', company.identity_status || 'UNVERIFIED', companyEvidence.slice(0, 6).map(function (s) { return 'S' + s.id; }).join(', ') || '—'],
-      ['Industry', company.industry || 'Not publicly verified', '—'],
-      ['Company size', company.company_size_range || 'Not publicly verified', '—'],
-      ['Main location', company.main_location || company.country || '—', '—'],
-      ['Official website', company.official_website || 'Not publicly verified', '—'],
-      ['Notes', company.notes || '—', '—']
-    ]));
-    pack.add(s8);
-
-    /* ---------- 9. sources ---------- */
+    /* ---------- 6. sources ---------- */
     var s9head = el('div', 'xp-sec');
     s9head.appendChild(secTitle('Sources'));
     s9head.appendChild(el('p', 'xp-lead',
-      'Every source the tool collected, in the order it was used. ' +
-      'Dates are publication or update dates reported by the search provider; a missing date means the provider returned none.'));
+      'Every source the tool collected. Dates are the ones the search provider returned; a missing date means none was returned.'));
     pack.add(s9head, true);
-
     sources.forEach(function (s) {
       var row = el('div', 'xp-srcrow');
       row.appendChild(el('div', 'n', String(s.id).padStart(2, '0')));
@@ -487,27 +383,40 @@
       pack.add(row);
     });
 
-    /* ---------- 10. methodology ---------- */
-    var notes = Array.isArray(salary.methodology_notes) ? salary.methodology_notes : [];
+    /* ---------- methodology ---------- */
     var s10 = el('div', 'xp-sec');
     s10.appendChild(secTitle('Methodology & limits'));
-    if (notes.length) {
-      var ul = el('ul', 'xp-list');
-      notes.filter(function (n) { return String(n || '').trim(); })
-        .forEach(function (n) { ul.appendChild(el('li', '', n)); });
-      s10.appendChild(ul);
-    }
-    pack.add(s10);
-
-    var s11 = el('div', 'xp-sec');
+    var ul = el('ul', 'xp-list');
+    ['Salary ranges come from the approved Winners benchmark file, read as given. No figure is recomputed or rounded in this report.',
+     'The benchmark describes a job title in a company segment (SME and local, or Large and multinational). It does not describe this employer.',
+     'Company pages are not opened by the tool. Characterisation rests on search-result excerpts, so the strongest status it can reach is LIKELY.',
+     'Collected public figures are individual observations. Figures that failed the checks are counted, never shown.']
+      .forEach(function (n) { ul.appendChild(el('li', '', n)); });
+    s10.appendChild(ul);
     var disc = el('div', 'xp-disc');
     disc.appendChild(el('b', '', 'Disclaimer. '));
     disc.appendChild(document.createTextNode(DISCLAIMER));
-    s11.appendChild(disc);
-    pack.add(s11);
+    s10.appendChild(disc);
+    pack.add(s10);
 
     pack.finish();
+    /* cover page number */
+    var total = pack.pages.length + 1;
+    crf.textContent = 'Page 1 of ' + total;
+    pack.pages.forEach(function (pg, i) { pg.rf.textContent = 'Page ' + (i + 2) + ' of ' + total; });
     return stage;
+  }
+
+  /* text of every page, for review (the PDF itself is a picture of each page) */
+  function pageTexts(result, opts) {
+    var holder = el('div', 'xp-doc'); holder.style.cssText = 'position:absolute;left:-99999px;top:0';
+    document.body.appendChild(holder);
+    var out;
+    try {
+      build(result, holder, opts);
+      out = Array.prototype.map.call(holder.querySelectorAll('.xp-page'), function (p) { return p.innerText || p.textContent || ''; });
+    } finally { holder.parentNode.removeChild(holder); }
+    return out;
   }
 
   /* ---------------- render + save ---------------- */
@@ -527,8 +436,7 @@
     var stage = el('div', 'xp-doc');
     stage.id = 'xp-doc-stage';
     inner.appendChild(stage);
-    build(result, stage, opts);
-    var pages = Array.prototype.slice.call(stage.querySelectorAll('.xp-page'));
+    var pages = [];
 
     var cancelled = false;
     close.addEventListener('click', function () {
@@ -596,7 +504,13 @@
       });
     }
 
-    return preloadLogo().then(function () { return next(); }).then(function (file) {
+    /* the logo must be loaded before the pages are measured, or the header grows after packing and clips the last row */
+    var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(function () {}) : Promise.resolve();
+    return Promise.all([preloadLogo(), fontsReady]).then(function () {
+      build(result, stage, opts);
+      pages = Array.prototype.slice.call(stage.querySelectorAll('.xp-page'));
+      return next();
+    }).then(function (file) {
       if (!file) { cleanup(); return null; }
       return file;
     }).catch(function (e) {
@@ -605,5 +519,5 @@
     });
   }
 
-  window.XRayPdf = { generate: generate, build: build };
+  window.XRayPdf = { generate: generate, build: build, pageTexts: pageTexts };
 })();
