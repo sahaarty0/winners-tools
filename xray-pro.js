@@ -1214,6 +1214,7 @@
     toolbar();
     datesInSources(m);
     sweepLegacyText();
+    setTimeout(sweepLegacyText, 400); setTimeout(sweepLegacyText, 2000);
     if (STATE.extra.length && !STATE.busy) runExtraRoles();
     else renderComparison();
   }
