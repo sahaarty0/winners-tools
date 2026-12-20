@@ -1395,6 +1395,16 @@
     else renderComparison();
   }
 
+  /* The benchmark depends on the job title and company segment only. Years of experience change no figure, so the field is taken out
+     and always sent empty. Otherwise two people could pick different years for the same job and expect different salaries. */
+  function dropExperience() {
+    var e = document.getElementById('experienceLevel');
+    if (!e) return;
+    e.value = '';
+    var f = e.closest ? e.closest('.field') : null;
+    if (f) f.style.display = 'none'; else e.style.display = 'none';
+  }
+
   /* The primary run's error box keeps the server's message and gains a Retry button. */
   function watchPrimaryError() {
     var box = document.getElementById('errorBox');
@@ -1460,6 +1470,7 @@
       window.runResearch = wrappedRun;
     }
     loadMarket();
+    dropExperience();
     rolesUI();
     watchPrimaryError();
     window.XRayPro = { pdfOpts: pdfOpts, state: STATE, runRoles: runRolesForTest, enhance: enhance, summary: summaryText, exportPdf: exportPdf, roles: roleList, normalize: normalize, pending: pendingCount, tabs: withTabs };
