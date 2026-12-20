@@ -396,3 +396,7 @@ The salary block now has three tabs: **Benchmark** (unchanged, from `benchmark_v
 
 ### Tests
 `/tmp/jt/t3.js` (base suite) and `/tmp/jt/t5.js` (tabs: outlook numbers recomputed independently, source ranges, link attributes, no percent signs, keyboard, re-render, missing-data fallback).
+
+## PDF: Outlook 2027 and Market sources
+
+`xray-pdf.js` now adds a section after the per-role benchmark pages when `xray-market.js` is loaded: Outlook 2027 per role (benchmark now beside the modelled outlook, net and gross), how the outlook was built, Market sources per role (cross-checks, none enters a band), and Pay movement sources. Contents numbering moves to 07 in that case. Without market data the PDF is exactly as before. Two methodology lines were added. No percent sign appears in the new text. Figures are read from `xray-market.js`, nothing is computed in the PDF code.

@@ -241,6 +241,106 @@
     return units;
   }
 
+  /* ---- Outlook 2027 and Market sources (read from xray-market.js; never computed here) ---- */
+  function mkData() { return window.XRayMarket || null; }
+  function bandTxt(bd) {
+    if (!bd) return '—';
+    return bd.floor === bd.ceiling ? XM.fmt(bd.central) + ' (median only)' : XM.rangeStr(bd);
+  }
+  function multTxt(v) { var t = String(v); if (/\.\d$/.test(t)) t += '0'; return '×' + t; }
+  function relWord(lo, hi, a, b) {
+    if (lo == null || hi == null || a == null || b == null) return '';
+    if (lo >= a && hi <= b) return 'inside';
+    if (lo > b) return 'above';
+    if (hi < a) return 'below';
+    return 'overlaps';
+  }
+  function outlookUnits(salary, role) {
+    var mk = mkData(), units = [];
+    if (!mk) return units;
+    var b = XM.benchmark(salary);
+    if (!b.available || !b.match || !b.match.matched_title) return units;
+    var data = mk.outlook && mk.outlook[b.match.matched_title];
+    if (!data) return units;
+    var head = el('div', 'xp-sec');
+    head.appendChild(secTitle('Outlook 2027 · ' + role));
+    head.appendChild(el('p', 'xp-lead', mk.notes.outlook));
+    var rows = [];
+    b.cells.concat(b.others || []).forEach(function (c) {
+      var o = data[c.seg];
+      if (!c.present || !o) return;
+      rows.push([c.segLabel, bandTxt(c.net), bandTxt(o.net), bandTxt(o.gross)]);
+    });
+    if (!rows.length) { head.appendChild(el('p', 'xp-lead', 'No outlook is available for this title in the selected segment.')); units.push(head); return units; }
+    head.appendChild(table(['Segment', 'Benchmark now (net)', 'Outlook 2027 (net)', 'Outlook 2027 (gross)'], rows));
+    head.appendChild(el('p', 'xp-lead', 'EGP per month. Outlook is the level after 2027 pay reviews, modelled from published pay-movement figures.'));
+    units.push(head);
+    return units;
+  }
+  function outlookMethod() {
+    var mk = mkData(), units = [];
+    if (!mk) return units;
+    var box = el('div', 'xp-sec');
+    box.appendChild(secTitle('How the outlook was built'));
+    var rows = mk.factors.map(function (f) { return [multTxt(f.mult), f.label + '. ' + f.fact + ' Source: ' + f.source + '. ' + f.note]; });
+    box.appendChild(table(['Factor', 'Basis'], rows));
+    box.appendChild(el('p', 'xp-lead', 'Large and multinational: 2024 survey ' + mk.factors.map(function (f) { return multTxt(f.mult); }).join(' ') + ' = ' + multTxt(mk.chainMultiplier.to2027.toFixed(3)) + '. SME and local: December 2026 ads ' + multTxt(mk.factors[2].mult) + '.'));
+    box.appendChild(el('p', 'xp-lead', 'Net is computed from gross with the published table, the same one the benchmark uses. Figures are rounded to whole EGP.'));
+    box.appendChild(el('p', 'xp-lead', mk.notes.sme));
+    box.appendChild(el('p', 'xp-lead', mk.lockedChain.note));
+    units.push(box);
+    return units;
+  }
+  function marketUnits(salary, role) {
+    var mk = mkData(), units = [];
+    if (!mk) return units;
+    var b = XM.benchmark(salary);
+    if (!b.available || !b.match || !b.match.matched_title) return units;
+    var title = b.match.matched_title;
+    var list = (mk.sources && mk.sources[title]) || [];
+    var cells = b.cells.concat(b.others || []).filter(function (c) { return c.present && c.gross; });
+    var head = el('div', 'xp-sec');
+    head.appendChild(secTitle('Market sources · ' + role));
+    head.appendChild(el('p', 'xp-lead', 'Other published sources for this title, shown beside the benchmark. They are cross-checks. None of them is used in any band.'));
+    if (!list.length) head.appendChild(el('p', 'xp-lead', 'No other published source was found for this title (checked 20 Dec 2026).'));
+    units.push(head);
+    list.forEach(function (s) {
+      var g = s.gross, box = el('div', 'xp-sec');
+      var rel = cells.map(function (c) {
+        var w = relWord(c.gross.floor, c.gross.ceiling, g.low, g.high);
+        return w ? (c.seg === 'sme_local' ? 'SME band ' : 'Large band ') + w : '';
+      }).filter(Boolean);
+      var rows = [
+        ['Source', s.name],
+        ['Gross figure', (g.low === g.high ? XM.fmt(g.low) + ' (average)' : XM.fmt(g.low) + ' – ' + XM.fmt(g.high)) + ' EGP'],
+        ['Kind · title used', s.kind + ' · ' + s.matched],
+        ['Basis', s.basis + (s.sample ? ' ' + s.sample + '.' : '')],
+        ['As of', s.asOf]
+      ];
+      if (rel.length) rows.push(['Benchmark gross against this source', rel.join(' · ')]);
+      if (s.caution) rows.push(['Caution', s.caution]);
+      rows.push(['Use', s.use]);
+      box.appendChild(table(['Item', 'Value'], rows));
+      if (s.url) { var sl = el('div', 'xp-srcrefs'); sl.appendChild(linkLine(s.url)); box.appendChild(sl); }
+      units.push(box);
+    });
+    var tail = el('div', 'xp-sec');
+    tail.appendChild(el('p', 'xp-lead', mk.notes.paylab));
+    units.push(tail);
+    return units;
+  }
+  function movementUnits() {
+    var mk = mkData(), units = [];
+    if (!mk) return units;
+    var box = el('div', 'xp-sec');
+    box.appendChild(secTitle('Pay movement sources'));
+    var rows = mk.factors.map(function (f) { return [f.label + ' ' + multTxt(f.mult), f.fact + ' Source: ' + f.source + '. ' + f.note + (f.url ? ' ' + f.url : '')]; });
+    box.appendChild(table(['Source', 'Detail'], rows));
+    box.appendChild(el('p', 'xp-lead', 'Job-level figures from licensed salary surveys are not openly published. JOBMASTER is the one already inside the benchmark.'));
+    units.push(box);
+    return units;
+  }
+
   function build(result, stage, opts) {
     var company = result.company || {};
     var salary = result.salary || {};
@@ -291,8 +391,9 @@
     toc.appendChild(el('div', 'xp-cover-sub', 'Contents'));
     var tocGrid = el('div', 'xp-toc-grid');
     ['01  Company characterisation', '02  ' + (multi ? 'Role comparison' : 'Estimated range'),
-     '03  Estimated range by role and segment', '04  Collected public figures',
-     '05  Employee feedback', '06  Sources & methodology']
+     '03  Estimated range by role and segment', '04  Collected public figures']
+      .concat(mkData() ? ['05  Outlook 2027 and market sources'] : [])
+      .concat([mkData() ? '06  Employee feedback' : '05  Employee feedback', mkData() ? '07  Sources & methodology' : '06  Sources & methodology'])
       .forEach(function (t) { tocGrid.appendChild(el('div', 'xp-toc-item', t)); });
     toc.appendChild(tocGrid);
     main.appendChild(toc);
@@ -354,6 +455,23 @@
       units.forEach(function (u, i) { pack.add(u, i === 0); });
     });
 
+    /* ---------- 4. outlook 2027 and market sources ---------- */
+    var hasMarket = !!mkData();
+    if (hasMarket) {
+      perRole.forEach(function (r) {
+        if (!r || !r.report) return;
+        var rl = r.role || (r.report.request && r.report.request.jobTitle) || 'Role';
+        outlookUnits(r.report.salary || {}, rl).forEach(function (u, i) { pack.add(u, i === 0); });
+      });
+      outlookMethod().forEach(function (u, i) { pack.add(u, i === 0); });
+      perRole.forEach(function (r) {
+        if (!r || !r.report) return;
+        var rl = r.role || (r.report.request && r.report.request.jobTitle) || 'Role';
+        marketUnits(r.report.salary || {}, rl).forEach(function (u, i) { pack.add(u, i === 0); });
+      });
+      movementUnits().forEach(function (u, i) { pack.add(u, i === 0); });
+    }
+
     /* ---------- 5. feedback ---------- */
     var s6 = el('div', 'xp-sec');
     s6.appendChild(secTitle('Employee feedback'));
@@ -390,6 +508,8 @@
     ['Salary ranges come from the approved Winners benchmark file, read as given. No figure is recomputed or rounded in this report.',
      'The benchmark describes a job title in a company segment (SME and local, or Large and multinational). It does not describe this employer.',
      'Company pages are not opened by the tool. Characterisation rests on search-result excerpts, so the strongest status it can reach is LIKELY.',
+     'The Outlook 2027 section is a modelled scenario built from published pay-movement figures. It is kept apart from the benchmark and changes no benchmark figure.',
+     'Market sources are cross-checks shown beside the benchmark. None of them enters any band.',
      'Collected public figures are individual observations. Figures that failed the checks are counted, never shown.']
       .forEach(function (n) { ul.appendChild(el('li', '', n)); });
     s10.appendChild(ul);
