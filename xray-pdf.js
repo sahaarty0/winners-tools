@@ -287,12 +287,21 @@
   }
 
   /* page 3: sources, general */
-  function sourceRow(n, title, meta, date) {
+  function shortUrl(u) {
+    var t = String(u).replace(/^https?:\/\/(www\.)?/, '');
+    return t.length > 78 ? t.slice(0, 77).replace(/%[0-9A-Fa-f]?$/, '') + '…' : t;
+  }
+  function sourceRow(n, title, prefix, url, date) {
     var row = el('div', 'xp-srcrow');
     row.appendChild(el('div', 'n', String(n).padStart(2, '0')));
     var t = el('div', 't');
     t.appendChild(el('div', 'ti', title));
-    if (meta) t.appendChild(el('div', 'me', meta));
+    if (prefix || url) {
+      var me = el('div', 'me');
+      if (prefix) me.appendChild(document.createTextNode(prefix + (url ? ' · ' : '')));
+      if (url) { var a = el('a', 'xp-link', shortUrl(url)); a.href = url; me.appendChild(a); }
+      t.appendChild(me);
+    }
     row.appendChild(t);
     row.appendChild(el('div', 'd', date || ''));
     return row;
@@ -387,6 +396,7 @@
     var head3 = el('div', 'xp-sec');
     head3.appendChild(secTitle('Sources'));
     head3.appendChild(el('p', 'xp-lead', 'The evidence behind the figures in this report.'));
+    pack.page();
     pack.add(head3, true);
     var n = 0;
 
@@ -405,19 +415,19 @@
         });
       });
     });
-    pack.add(sourceRow(++n, 'Winners benchmark', 'Compiled from Winners sources' + (shown0 ? ', updated ' + shown0 : ''), shown0));
-    adUrls.forEach(function (u) { pack.add(sourceRow(++n, 'Verified job advertisement', u, '')); });
+    pack.add(sourceRow(++n, 'Winners benchmark', 'Compiled from Winners sources' + (shown0 ? ', updated ' + shown0 : ''), '', shown0));
+    adUrls.forEach(function (u) { pack.add(sourceRow(++n, 'Verified job advertisement', '', u, '')); });
 
     var mk = mkData();
     if (mk) {
       matchedTitles.forEach(function (mt) {
         cleanSources((mk.sources && mk.sources[mt]) || []).forEach(function (x) {
-          pack.add(sourceRow(++n, x.name, [x.kind, x.url].filter(Boolean).join(' · '), ''));
+          pack.add(sourceRow(++n, x.name, x.kind, x.url, ''));
         });
       });
       (mk.factors || []).forEach(function (f) {
         if (!f.url || tooOld([f.label, f.fact, f.source, f.url].join(' '))) return;
-        pack.add(sourceRow(++n, f.source, 'Pay movement · ' + (f.url || ''), ''));
+        pack.add(sourceRow(++n, f.source, 'Pay movement', f.url, ''));
       });
     }
 
@@ -425,7 +435,7 @@
     var skipped = sources.length - dated.length;
     dated.forEach(function (s) {
       pack.add(sourceRow(++n, s.title || s.domain || 'Public source',
-        [s.domain, clean(s.sourceType || 'public source')].filter(Boolean).join(' · ') + (s.url ? ' · ' + s.url : ''), s.date));
+        [s.domain, clean(s.sourceType || 'public source')].filter(Boolean).join(' · '), s.url, s.date));
     });
     if (skipped > 0) pack.add(el('p', 'xp-note', skipped + (skipped === 1 ? ' further collected source is' : ' further collected sources are') + ' not listed because it carries no publication date from 2025 onward.'));
 
