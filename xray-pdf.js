@@ -195,11 +195,11 @@
           rows.push(['Estimated net range', c.medianOnly ? XM.fmt(c.central) + ' EGP (median only)' : XM.rangeStr(c.net) + ' EGP']);
           rows.push(['Central (net)', XM.fmt(c.net && c.net.central) + ' EGP']);
           rows.push(['Gross range', c.medianOnly ? XM.fmt(c.gross && c.gross.central) + ' EGP (median only)' : XM.rangeStr(c.gross) + ' EGP']);
-          rows.push(['Vintage', c.vintage]);
+          rows.push(['Data', 'Compiled benchmark data · updated ' + (c.shown || c.vintage)]);
           if (c.levelLine) rows.push(['Level in the source', c.levelLine]);
           if (c.cellLabel) rows.push(['Cell label', c.cellLabel]);
           if (c.countLine) rows.push(['Evidence count', c.countLine + (c.note ? ' · ' + c.note : '')]);
-          if (c.evidence) rows.push(['Evidence', c.evidence]);
+          if (c.evidence) rows.push(['How it was built', 'Vintage: ' + c.vintage + '. ' + c.evidence]);
           c.detail.forEach(function (d) { rows.push(['Detail', d]); });
         } else {
           rows.push(['Figure', c.note || 'No figure for this segment']);
