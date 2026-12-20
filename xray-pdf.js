@@ -359,18 +359,23 @@
     facts.appendChild(fact('Report id', reportId));
     main.appendChild(facts);
 
-    var chead = el('div', 'xp-cover-sub', 'Company characterisation');
-    chead.style.marginTop = '20px';
-    main.appendChild(chead);
     var chRows = XM.characterisation(company).map(function (c) {
       var ev = c.evidence || '';
       if (tooOld(ev)) ev = 'Public source excerpt';
       return [c.label, c.value, c.status, ev + (c.date && !tooOld(c.date) ? ' · ' + c.date : '')];
     });
-    var ct = table(['Attribute', 'Value', 'Status', 'Evidence'], chRows);
-    ct.style.marginTop = '8px';
-    main.appendChild(ct);
+    /* a table of UNKNOWN rows says nothing, so it is left out */
+    var anyKnown = chRows.some(function (r) { return !/^unknown$/i.test(String(r[1])) || !/^unknown$/i.test(String(r[2])); });
+    if (anyKnown) {
+      var chead = el('div', 'xp-cover-sub', 'Company characterisation');
+      chead.style.marginTop = '20px';
+      main.appendChild(chead);
+      var ct = table(['Attribute', 'Value', 'Status', 'Evidence'], chRows);
+      ct.style.marginTop = '8px';
+      main.appendChild(ct);
+    }
     var coverNote = el('div', 'xp-cover-note');
+    if (!anyKnown) coverNote.style.marginTop = '24px';
     coverNote.appendChild(el('b', '', 'How to read this report. '));
     coverNote.appendChild(document.createTextNode(
       'Every range is an estimate for the job title in a company segment. It is not what this employer pays.'));
