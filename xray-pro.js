@@ -220,12 +220,11 @@
         (parts.length ? ' · ' + parts.join(' · ') : '');
     }
 
-    /* The four evidence states, from the evidence itself. A null score is never read as 0 or as a pass. */
+    /* The three evidence states (Single source, Estimated, Insufficient), from the evidence itself. A null score is never read as 0 or as a pass. */
     function stateOf(kind, d) {
       if (kind === 'identity') {
         var n = (d.sources || []).length;
-        if (String(d.status).toUpperCase() === 'CONFIRMED' && n >= 1) return 'Confirmed';
-        return n >= 1 ? 'Single source' : 'Insufficient';
+        return n >= 2 ? 'Estimated' : (n === 1 ? 'Single source' : 'Insufficient');
       }
       if (kind === 'feedback') {
         if (!d || /INSUFFICIENT/i.test(String(d.status || ''))) return 'Insufficient';
@@ -328,7 +327,7 @@
 
   /* ------------------------------------------------------------------ */
   /* 1. Evidence, benchmark and characterisation on the page             */
-  /*    (four evidence states, words only; no percentages)               */
+  /*    (three evidence states, words only; no percentages)               */
   /* ------------------------------------------------------------------ */
   function stateChip(word) {
     var slug = String(word || 'Insufficient').toLowerCase().replace(/\s+/g, '-');
@@ -444,7 +443,7 @@
     src.forEach(function (s) {
       box.appendChild(el('div', 'xp-cell-sub', 'Source: ' + (s.domain || s.url) + (s.date ? ' · ' + fmtDate(s.date) : ' · date not published')));
     });
-    box.appendChild(stateChip('Confirmed'));
+    box.appendChild(stateChip(src.length >= 2 ? 'Estimated' : (src.length === 1 ? 'Single source' : 'Insufficient')));
     return box;
   }
 

@@ -165,7 +165,7 @@
   var XM = window.XRayModel;
 
   function stateBadge(st) {
-    var k = st === 'Confirmed' ? 'ok' : st === 'Insufficient' ? 'na' : st === 'Single source' ? 'warn' : 'gold';
+    var k = st === 'Insufficient' ? 'na' : st === 'Single source' ? 'warn' : 'gold';
     return badge(st, k);
   }
   function linkLine(u) {
@@ -301,7 +301,7 @@
     coverNote.appendChild(el('b', '', 'How to read this report. '));
     coverNote.appendChild(document.createTextNode(
       'Every salary range here is an estimate for the job title in a company segment. It is not what this employer pays. ' +
-      'Evidence is described in words: Confirmed, Single source, Estimated or Insufficient. The report carries no percentage scores.'));
+      'Evidence is described in words: Single source, Estimated or Insufficient. The report carries no percentage scores.'));
     main.appendChild(coverNote);
     cover.appendChild(main);
     var cf = el('div', 'xp-pfoot');

@@ -93,7 +93,7 @@ counts after two runs).
   "success": true,
   "request": { ...echo of the input... },
   "company": {
-    "identity_status": "LIKELY|CONFIRMED|AMBIGUOUS|UNVERIFIED",
+    "identity_status": "LIKELY|CONFIRMED|AMBIGUOUS|UNVERIFIED",   (raw backend value; the layer never shows it as a state)
     "confidence_score": null,              // null in every run so far
     "canonical_name": "Vodafone Egypt",
     "aliases": [], "country": "Egypt",
@@ -134,7 +134,7 @@ counts after two runs).
         "market_eligible":false,"evidence_grade":"CONTEXT_ONLY","limitation":"PAY_BASIS_NOT_COMPARABLE"}],
       "published_mentions_count":1,"unit":"EGP","key_disclosure":"..."
     },
-    "benefits":[{"benefit":"Employee Benefits Portfolio","verification":"LIKELY|CONFIRMED","evidence_ids":[1],"note":"..."}],
+    "benefits":[{"benefit":"Employee Benefits Portfolio","verification":"LIKELY|CONFIRMED","evidence_ids":[1],"note":"..."}],   (raw backend value; the layer never shows it as a state)
     "regulatory_context":{"country":"Egypt","reference":"National Wages Council private-sector minimum",
       "amount_egp":7000,"effective_date":"2025-03-01","source_url":"https://sis.gov.eg/..."},
     "methodology_notes":["...16 strings..."]
@@ -367,5 +367,5 @@ The sequential loop above is replaced. The primary role still runs through the p
 - `proxy()` aborts the upstream call at 125 s. For `/api/xray` it always answers JSON: `{ok:true,result}` or `{ok:false,error:{code,message}}` (`UPSTREAM_TIMEOUT`, `UPSTREAM_NON_JSON`, `UPSTREAM_UNREACHABLE`, `UPSTREAM_ERROR`, `FORBIDDEN`, `BAD_REQUEST`, `UNSUPPORTED`). `/cv` keeps its old shape.
 - The page shows at most **2** roles (`MAX_ROLES = 2`). The backend limit stays 4.
 - Salary figures come from `benchmark_v7.json` (v1.0.2), read as given. The layer draws them from `salary.benchmark_view`; no figure is computed or rounded in the browser or the PDF.
-- Evidence states are words only: Confirmed, Single source, Estimated, Insufficient. No percentages anywhere.
+- Evidence states are words only, three of them: Single source, Estimated, Insufficient. The tool never opens company pages, so there is no higher state. No percentages anywhere.
 - Retry is click-only and runs one role.
