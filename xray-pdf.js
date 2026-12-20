@@ -172,82 +172,24 @@
     var a = el('a', 'xp-link', u); a.href = u; return a;
   }
 
-  /* one benchmark section for one report (drawn from the shared model, never computed here) */
-  function benchUnits(salary, heading) {
-    var units = [];
-    var b = XM.benchmark(salary);
-    var sec = el('div', 'xp-sec');
-    sec.appendChild(secTitle(heading));
-    if (!b.available) {
-      sec.appendChild(el('p', 'xp-lead', b.message));
-      units.push(sec);
-    } else {
-      sec.appendChild(el('p', 'xp-lead', b.label + ' · ' + (b.cells[0] ? 'monthly net, gross beside it' : '')));
-      if (b.notice) sec.appendChild(el('p', 'xp-lead', b.notice));
-      if (b.substitution) sec.appendChild(el('p', 'xp-lead', b.substitution));
-      units.push(sec);
-      b.cells.forEach(function (c) {
-        var box = el('div', 'xp-sec');
-        var rows = [];
-        rows.push(['Segment', c.segLabel + (c.headline ? ' (headline)' : '')]);
-        rows.push(['Evidence state', stateBadge(c.state)]);
-        if (c.present) {
-          rows.push(['Estimated net range', c.medianOnly ? XM.fmt(c.central) + ' EGP (median only)' : XM.rangeStr(c.net) + ' EGP']);
-          rows.push(['Central (net)', XM.fmt(c.net && c.net.central) + ' EGP']);
-          rows.push(['Gross range', c.medianOnly ? XM.fmt(c.gross && c.gross.central) + ' EGP (median only)' : XM.rangeStr(c.gross) + ' EGP']);
-          rows.push(['Data', 'Compiled benchmark data · updated ' + (c.shown || c.vintage)]);
-          if (c.levelLine) rows.push(['Level in the source', c.levelLine]);
-          if (c.cellLabel) rows.push(['Cell label', c.cellLabel]);
-          if (c.countLine) rows.push(['Evidence count', c.countLine + (c.note ? ' · ' + c.note : '')]);
-          if (c.evidence) rows.push(['How it was built', 'Vintage: ' + c.vintage + '. ' + c.evidence]);
-          c.detail.forEach(function (d) { rows.push(['Detail', d]); });
-        } else {
-          rows.push(['Figure', c.note || 'No figure for this segment']);
-        }
-        box.appendChild(table(['Item', 'Value'], rows));
-        if (c.sources && c.sources.length) {
-          var sl = el('div', 'xp-srcrefs');
-          c.sources.forEach(function (x) { sl.appendChild(linkLine(x.url || x)); });
-          box.appendChild(sl);
-        }
-        units.push(box);
-      });
-      b.absent.forEach(function (a) {
-        var box = el('div', 'xp-sec');
-        box.appendChild(el('p', 'xp-lead', a.segLabel + ': ' + a.text));
-        units.push(box);
-      });
-      var tail = el('div', 'xp-sec');
-      tail.appendChild(el('p', 'xp-lead', b.under));
-      tail.appendChild(el('p', 'xp-lead', XM.matchLine(b.match)));
-      if (b.disagreement) tail.appendChild(el('p', 'xp-lead', b.disagreement));
-      if (b.floor && b.floor.amount_egp) tail.appendChild(el('p', 'xp-lead', 'Statutory floor: ' + XM.fmt(b.floor.amount_egp) + ' EGP per month' + (b.floor.effective_date ? ', effective ' + b.floor.effective_date : '') + '.'));
-      units.push(tail);
-    }
-    /* collected figures, filtered a second time here (D4) */
-    var m = XM.passedMentions(salary);
-    var rc = XM.rejectedCount(salary);
-    var fs = el('div', 'xp-sec');
-    fs.appendChild(el('div', 'xp-sub', 'Collected public figures'));
-    if (!m.length) fs.appendChild(el('p', 'xp-lead', 'Evidence is insufficient. No collected public figure passed the checks.'));
-    else {
-      fs.appendChild(table(['Figure', 'Source', 'Published'], m.map(function (x) {
-        return [XM.fmt(x.monthly_min) + ' – ' + XM.fmt(x.monthly_max) + ' ' + (x.currency || 'EGP') + ' / month',
-          x.source_title || x.source_url || 'Public source', pubDate(x.publication_date)];
-      })));
-    }
-    if (rc > 0) fs.appendChild(el('p', 'xp-lead', rc + (rc === 1 ? ' figure was' : ' figures were') + ' extracted and rejected.'));
-    units.push(fs);
-    return units;
+  /* ------------------------------------------------------------------ */
+  /* Three-page report: 1 company and job, 2 numbers by source, 3 sources.  */
+  /* Rules from the owner: nothing without evidence, and no year before    */
+  /* 2025 is written anywhere in the report.                               */
+  /* ------------------------------------------------------------------ */
+  var OLD_YEAR = /\b(19\d\d|20[01]\d|202[0-4])\b/;
+  function tooOld(v) { return OLD_YEAR.test(String(v == null ? '' : v)); }
+  function yearOf(v) {
+    var m = String(v || '').match(/\b(19|20)\d\d\b/);
+    return m ? Number(m[0]) : null;
   }
+  function dateOk(v) { var y = yearOf(v); return y !== null && y >= 2025; }
 
-  /* ---- Outlook 2027 and Market sources (read from xray-market.js; never computed here) ---- */
   function mkData() { return window.XRayMarket || null; }
   function bandTxt(bd) {
     if (!bd) return '—';
     return bd.floor === bd.ceiling ? XM.fmt(bd.central) + ' (median only)' : XM.rangeStr(bd);
   }
-  function multTxt(v) { var t = String(v); if (/\.\d$/.test(t)) t += '0'; return '×' + t; }
   function relWord(lo, hi, a, b) {
     if (lo == null || hi == null || a == null || b == null) return '';
     if (lo >= a && hi <= b) return 'inside';
@@ -255,108 +197,129 @@
     if (hi < a) return 'below';
     return 'overlaps';
   }
-  function outlookUnits(salary, role) {
-    var mk = mkData(), units = [];
-    if (!mk) return units;
+  function cellMap(b) {
+    var m = {};
+    (b.cells || []).concat(b.others || []).forEach(function (c) { if (c && c.seg) m[c.seg] = c; });
+    return m;
+  }
+  function cleanSources(list) {
+    return (list || []).filter(function (s) {
+      return !tooOld([s.name, s.matched, s.basis, s.asOf, s.kind, s.url].join(' '));
+    });
+  }
+
+  /* page 2: numbers, one column per source */
+  function numbersUnits(salary, role) {
+    var units = [], mk = mkData();
     var b = XM.benchmark(salary);
-    if (!b.available || !b.match || !b.match.matched_title) return units;
-    var data = mk.outlook && mk.outlook[b.match.matched_title];
-    if (!data) return units;
     var head = el('div', 'xp-sec');
-    head.appendChild(secTitle('Outlook 2027 · ' + role));
-    head.appendChild(el('p', 'xp-lead', mk.notes.outlook));
+    var matched = b.available && b.match && b.match.matched_title ? b.match.matched_title : null;
+    head.appendChild(secTitle(role + (matched && matched !== role ? ' · matched title: ' + matched : '')));
+    if (!b.available) {
+      head.appendChild(el('p', 'xp-lead', b.message));
+      units.push(head);
+      return units;
+    }
+    var cm = cellMap(b);
+    var segs = ['sme_local', 'large_multi'];
+    var outlook = mk && matched && mk.outlook ? mk.outlook[matched] : null;
+    var heads = ['EGP per month', 'Benchmark · SME and local', 'Benchmark · Large and multinational'];
+    if (outlook) heads.push('Outlook 2027 · SME and local', 'Outlook 2027 · Large and multinational');
+    function bench(seg, f) { var c = cm[seg]; return c && c.present ? f(c) : '—'; }
+    function out(seg, f) { var o = outlook && outlook[seg]; return o ? f(o) : '—'; }
     var rows = [];
-    b.cells.concat(b.others || []).forEach(function (c) {
-      var o = data[c.seg];
-      if (!c.present || !o) return;
-      rows.push([c.segLabel, bandTxt(c.net), bandTxt(o.net), bandTxt(o.gross)]);
+    var r1 = ['Net range'], r2 = ['Net central'], r3 = ['Gross range'], r4 = ['Gross central'], r5 = ['Evidence'];
+    segs.forEach(function (sg) {
+      r1.push(bench(sg, function (c) { return bandTxt(c.net); }));
+      r2.push(bench(sg, function (c) { return XM.fmt(c.net && c.net.central); }));
+      r3.push(bench(sg, function (c) { return bandTxt(c.gross); }));
+      r4.push(bench(sg, function (c) { return XM.fmt(c.gross && c.gross.central); }));
+      r5.push(bench(sg, function (c) { return c.state; }));
     });
-    if (!rows.length) { head.appendChild(el('p', 'xp-lead', 'No outlook is available for this title in the selected segment.')); units.push(head); return units; }
-    head.appendChild(table(['Segment', 'Benchmark now (net)', 'Outlook 2027 (net)', 'Outlook 2027 (gross)'], rows));
-    head.appendChild(el('p', 'xp-lead', 'EGP per month. Outlook is the level after 2027 pay reviews, modelled from published pay-movement figures.'));
-    units.push(head);
-    return units;
-  }
-  function outlookMethod() {
-    var mk = mkData(), units = [];
-    if (!mk) return units;
-    var box = el('div', 'xp-sec');
-    box.appendChild(secTitle('How the outlook was built'));
-    var rows = mk.factors.map(function (f) { return [multTxt(f.mult), f.label + '. ' + f.fact + ' Source: ' + f.source + '. ' + f.note]; });
-    box.appendChild(table(['Factor', 'Basis'], rows));
-    box.appendChild(el('p', 'xp-lead', 'Large and multinational: 2024 survey ' + mk.factors.map(function (f) { return multTxt(f.mult); }).join(' ') + ' = ' + multTxt(mk.chainMultiplier.to2027.toFixed(3)) + '. SME and local: December 2026 ads ' + multTxt(mk.factors[2].mult) + '.'));
-    box.appendChild(el('p', 'xp-lead', 'Net is computed from gross with the published table, the same one the benchmark uses. Figures are rounded to whole EGP.'));
-    box.appendChild(el('p', 'xp-lead', mk.notes.sme));
-    box.appendChild(el('p', 'xp-lead', mk.lockedChain.note));
-    units.push(box);
-    return units;
-  }
-  function marketUnits(salary, role) {
-    var mk = mkData(), units = [];
-    if (!mk) return units;
-    var b = XM.benchmark(salary);
-    if (!b.available || !b.match || !b.match.matched_title) return units;
-    var title = b.match.matched_title;
-    var list = (mk.sources && mk.sources[title]) || [];
-    var cells = b.cells.concat(b.others || []).filter(function (c) { return c.present && c.gross; });
-    var head = el('div', 'xp-sec');
-    head.appendChild(secTitle('Market sources · ' + role));
-    head.appendChild(el('p', 'xp-lead', 'Other published sources for this title, shown beside the benchmark. They are cross-checks. None of them is used in any band.'));
-    if (!list.length) head.appendChild(el('p', 'xp-lead', 'No other published source was found for this title (checked 20 Dec 2026).'));
-    units.push(head);
-    list.forEach(function (s) {
-      var g = s.gross, box = el('div', 'xp-sec');
-      var rel = cells.map(function (c) {
-        var w = relWord(c.gross.floor, c.gross.ceiling, g.low, g.high);
-        return w ? (c.seg === 'sme_local' ? 'SME band ' : 'Large band ') + w : '';
-      }).filter(Boolean);
-      var rows = [
-        ['Source', s.name],
-        ['Gross figure', (g.low === g.high ? XM.fmt(g.low) + ' (average)' : XM.fmt(g.low) + ' – ' + XM.fmt(g.high)) + ' EGP'],
-        ['Kind · title used', s.kind + ' · ' + s.matched],
-        ['Basis', s.basis + (s.sample ? ' ' + s.sample + '.' : '')],
-        ['As of', s.asOf]
-      ];
-      if (rel.length) rows.push(['Benchmark gross against this source', rel.join(' · ')]);
-      if (s.caution) rows.push(['Caution', s.caution]);
-      rows.push(['Use', s.use]);
-      box.appendChild(table(['Item', 'Value'], rows));
-      if (s.url) { var sl = el('div', 'xp-srcrefs'); sl.appendChild(linkLine(s.url)); box.appendChild(sl); }
-      units.push(box);
+    if (outlook) segs.forEach(function (sg) {
+      r1.push(out(sg, function (o) { return bandTxt(o.net); }));
+      r2.push(out(sg, function (o) { return XM.fmt(o.net && o.net.central); }));
+      r3.push(out(sg, function (o) { return bandTxt(o.gross); }));
+      r4.push(out(sg, function (o) { return XM.fmt(o.gross && o.gross.central); }));
+      r5.push(out(sg, function () { return 'Modelled'; }));
     });
-    var tail = el('div', 'xp-sec');
-    tail.appendChild(el('p', 'xp-lead', mk.notes.paylab));
-    units.push(tail);
+    rows.push(r1, r2, r3, r4, r5);
+    var t = table(heads, rows);
+    t.className += ' xp-wide';
+    head.appendChild(t);
+    var shown = (cm.sme_local && cm.sme_local.shown) || (cm.large_multi && cm.large_multi.shown) || '';
+    head.appendChild(el('p', 'xp-note', 'Benchmark: Winners benchmark' + (shown && !tooOld(shown) ? ', updated ' + shown : '') +
+      '. Net is monthly take-home after employee insurance and income tax. ' +
+      (outlook ? 'Outlook 2027 is a modelled scenario from published pay-movement figures, not a measured figure.' : '')));
+    if (b.under) head.appendChild(el('p', 'xp-note', b.under));
+    units.push(head);
+
+    /* other published sources, one column each (in groups of four) */
+    if (mk && matched) {
+      var list = cleanSources((mk.sources && mk.sources[matched]) || []);
+      if (list.length) {
+        var gcells = ['sme_local', 'large_multi'].map(function (k) { return cm[k]; }).filter(function (c) { return c && c.present && c.gross; });
+        for (var i = 0; i < list.length; i += 4) {
+          var grp = list.slice(i, i + 4), box = el('div', 'xp-sec');
+          if (i === 0) box.appendChild(el('div', 'xp-sub', 'Other published sources for the same title'));
+          var h2 = ['Gross per month'].concat(grp.map(function (x) { return x.name; }));
+          var g1 = ['Gross range'], g2 = ['Type'], g3 = ['As of'], g4 = ['Winners SME band'], g5 = ['Winners Large band'], g6 = ['Note'];
+          grp.forEach(function (x) {
+            var g = x.gross;
+            g1.push((g.low === g.high ? XM.fmt(g.low) + ' (average)' : XM.fmt(g.low) + ' – ' + XM.fmt(g.high)));
+            g2.push(x.kind);
+            g3.push(x.asOf);
+            ['sme_local', 'large_multi'].forEach(function (k, idx) {
+              var c = cm[k], w = c && c.present && c.gross ? relWord(c.gross.floor, c.gross.ceiling, g.low, g.high) : '';
+              (idx === 0 ? g4 : g5).push(w || '—');
+            });
+            g6.push(x.caution || '—');
+          });
+          var t2 = table(h2, [g1, g2, g3, g4, g5, g6]);
+          t2.className += ' xp-wide';
+          box.appendChild(t2);
+          units.push(box);
+        }
+        units.push(el('p', 'xp-note', 'Other sources are cross-checks. None of them is used in any Winners band.'));
+      }
+    }
     return units;
   }
-  function movementUnits() {
-    var mk = mkData(), units = [];
-    if (!mk) return units;
-    var box = el('div', 'xp-sec');
-    box.appendChild(secTitle('Pay movement sources'));
-    var rows = mk.factors.map(function (f) { return [f.label + ' ' + multTxt(f.mult), f.fact + ' Source: ' + f.source + '. ' + f.note + (f.url ? ' ' + f.url : '')]; });
-    box.appendChild(table(['Source', 'Detail'], rows));
-    box.appendChild(el('p', 'xp-lead', 'Job-level figures from licensed salary surveys are not openly published. JOBMASTER is the one already inside the benchmark.'));
-    units.push(box);
-    return units;
+
+  /* page 3: sources, general */
+  function sourceRow(n, title, meta, date) {
+    var row = el('div', 'xp-srcrow');
+    row.appendChild(el('div', 'n', String(n).padStart(2, '0')));
+    var t = el('div', 't');
+    t.appendChild(el('div', 'ti', title));
+    if (meta) t.appendChild(el('div', 'me', meta));
+    row.appendChild(t);
+    row.appendChild(el('div', 'd', date || ''));
+    return row;
   }
 
   function build(result, stage, opts) {
     var company = result.company || {};
-    var salary = result.salary || {};
     var feedback = result.feedback || {};
     var req = result.request || {};
-    var research = result.research || {};
     var roleRows = (opts && Array.isArray(opts.roles)) ? opts.roles : [];
     var reports = (opts && Array.isArray(opts.reports)) ? opts.reports : [];
     var sources = Array.isArray(result.sources) ? result.sources : [];
     var companyName = company.canonical_name || req.company || 'Company';
     var reportId = 'XRAY-' + slug(companyName).toUpperCase().slice(0, 14) + '-' + isoToday().replace(/-/g, '');
-    var multi = roleRows.length > 1;
+    var perRole = reports.length ? reports : [{ role: req.jobTitle || 'Role', report: result }];
+    var roleNames = perRole.map(function (r) { return r.role || (r.report && r.report.request && r.report.request.jobTitle) || 'Role'; });
+    var where = [req.city, req.country].filter(Boolean).join(', ');
+    var matchedTitles = [];
+    perRole.forEach(function (r) {
+      if (!r || !r.report) return;
+      var bb = XM.benchmark(r.report.salary || {});
+      if (bb.available && bb.match && bb.match.matched_title && matchedTitles.indexOf(bb.match.matched_title) < 0) matchedTitles.push(bb.match.matched_title);
+    });
 
     if (!stage) { stage = el('div', 'xp-doc'); stage.id = 'xp-doc-stage'; }
 
-    /* ---------- cover ---------- */
+    /* ---------- page 1: company and job ---------- */
     var cover = el('div', 'xp-page xp-cover');
     var band = el('div', 'xp-cover-band');
     var logoBox = el('div', 'xp-cover-logo');
@@ -365,13 +328,10 @@
     band.appendChild(logoBox);
     band.appendChild(el('div', 'xp-cover-kicker', 'Company X-Ray'));
     band.appendChild(el('div', 'xp-cover-name', companyName));
-    band.appendChild(el('div', 'xp-cover-role',
-      (multi ? roleRows.map(function (r) { return r.role; }).join(' · ') : req.jobTitle || 'Salary & employee-feedback intelligence') +
-      ([req.city, req.country].filter(Boolean).length ? ' · ' + [req.city, req.country].filter(Boolean).join(', ') : '')));
+    band.appendChild(el('div', 'xp-cover-role', roleNames.join(' · ') + (where ? ' · ' + where : '')));
     cover.appendChild(band);
 
     var main = el('div', 'xp-cover-main');
-    main.appendChild(el('div', 'xp-cover-sub', 'Evidence & Estimated-Range Report'));
     var facts = el('div', 'xp-cover-facts');
     function fact(k, v) {
       var f = el('div', 'xp-fact');
@@ -379,30 +339,32 @@
       f.appendChild(el('div', 'v', v || '—'));
       return f;
     }
-    facts.appendChild(fact('Prepared by', BRAND));
+    facts.appendChild(fact(roleNames.length > 1 ? 'Job titles' : 'Job title', roleNames.join(' · ')));
+    facts.appendChild(fact('Benchmark title used', matchedTitles.join(' · ') || 'No matching title in the benchmark'));
+    facts.appendChild(fact('Company', companyName));
+    facts.appendChild(fact('Location', where));
     facts.appendChild(fact('Generated', niceDate(new Date())));
+    facts.appendChild(fact('Prepared by', BRAND));
+    var fb = XM.stateOf('feedback', { status: feedback.status, independent: feedback.independent_sources || 0 });
+    facts.appendChild(fact('Employee feedback', fb));
     facts.appendChild(fact('Report id', reportId));
-    facts.appendChild(fact('Roles in this report', String(multi ? roleRows.length : 1)));
-    facts.appendChild(fact('Location', [req.city, req.country].filter(Boolean).join(', ') || '—'));
-    facts.appendChild(fact('Sources analysed', sources.length + (sources.length === 1 ? ' source' : ' sources')));
     main.appendChild(facts);
 
-    var toc = el('div', 'xp-cover-toc');
-    toc.appendChild(el('div', 'xp-cover-sub', 'Contents'));
-    var tocGrid = el('div', 'xp-toc-grid');
-    ['01  Company characterisation', '02  ' + (multi ? 'Role comparison' : 'Estimated range'),
-     '03  Estimated range by role and segment', '04  Collected public figures']
-      .concat(mkData() ? ['05  Outlook 2027 and market sources'] : [])
-      .concat([mkData() ? '06  Employee feedback' : '05  Employee feedback', mkData() ? '07  Sources & methodology' : '06  Sources & methodology'])
-      .forEach(function (t) { tocGrid.appendChild(el('div', 'xp-toc-item', t)); });
-    toc.appendChild(tocGrid);
-    main.appendChild(toc);
-
+    var chead = el('div', 'xp-cover-sub', 'Company characterisation');
+    chead.style.marginTop = '20px';
+    main.appendChild(chead);
+    var chRows = XM.characterisation(company).map(function (c) {
+      var ev = c.evidence || '';
+      if (tooOld(ev)) ev = 'Public source excerpt';
+      return [c.label, c.value, c.status, ev + (c.date && !tooOld(c.date) ? ' · ' + c.date : '')];
+    });
+    var ct = table(['Attribute', 'Value', 'Status', 'Evidence'], chRows);
+    ct.style.marginTop = '8px';
+    main.appendChild(ct);
     var coverNote = el('div', 'xp-cover-note');
     coverNote.appendChild(el('b', '', 'How to read this report. '));
     coverNote.appendChild(document.createTextNode(
-      'Every salary range here is an estimate for the job title in a company segment. It is not what this employer pays. ' +
-      'Evidence is described in words: Single source, Estimated or Insufficient. The report carries no percentage scores.'));
+      'Every range is an estimate for the job title in a company segment. It is not what this employer pays.'));
     main.appendChild(coverNote);
     cover.appendChild(main);
     var cf = el('div', 'xp-pfoot');
@@ -412,115 +374,80 @@
     cover.appendChild(cf);
     stage.appendChild(cover);
 
-    var pack = new Packer(stage, { short: companyName });
+    var pack = new Packer(stage, { short: companyName + ' · ' + roleNames.join(' · ') });
 
-    /* ---------- 1. characterisation ---------- */
-    var s1 = el('div', 'xp-sec');
-    s1.appendChild(secTitle('Company characterisation'));
-    s1.appendChild(el('p', 'xp-lead',
-      'What public sources say about ' + companyName + '. Size is never inferred from sector, title, salary or website styling. ' +
-      'Each attribute shows how far the evidence goes, in words.'));
-    s1.appendChild(table(['Attribute', 'Value', 'Status', 'Evidence'], XM.characterisation(company).map(function (c) {
-      return [c.label, c.value, c.status, c.evidence + (c.date ? ' · ' + c.date : '')];
-    })));
-    pack.add(s1);
+    /* ---------- page 2: numbers by source ---------- */
+    perRole.forEach(function (r, idx) {
+      if (!r || !r.report) return;
+      numbersUnits(r.report.salary || {}, roleNames[idx]).forEach(function (u, i) { pack.add(u, i === 0); });
+    });
+    if (opts && opts.pending > 0) pack.add(el('p', 'xp-note', opts.pending + ' additional role(s) were still running when this PDF was created and are not included.'));
 
-    /* ---------- 2. comparison (one row per role) ---------- */
-    if (multi) {
-      var sc = el('div', 'xp-sec');
-      sc.appendChild(secTitle('Role comparison'));
-      sc.appendChild(el('p', 'xp-lead',
-        'One row per role, researched against the same company and city. Ranges are estimates for the title in the segment shown. ' +
-        'They are not what this employer pays.'));
-      if (opts && opts.pending > 0) sc.appendChild(el('p', 'xp-lead',
-        opts.pending + ' additional role(s) were still running when this PDF was created and are shown as still running.'));
-      sc.appendChild(table(['Role', 'Segment', 'Estimated range (net)', 'State', 'Title match', 'Public figures', 'Sources'],
-        roleRows.map(function (r) {
-          if (r.status && r.status !== 'done') {
-            var why = r.status === 'failed' ? ('Research failed' + (r.error ? ': ' + r.error : '')) : (r.status + ' – still running');
-            return [r.role, '—', why, '—', '—', '—', '—'];
-          }
-          return [r.role + (r.primary ? ' (primary)' : ''), r.segment, r.range, r.state, r.match, String(r.mentions), String(r.sources)];
-        })));
-      pack.add(sc);
-    }
+    /* ---------- page 3: sources ---------- */
+    var head3 = el('div', 'xp-sec');
+    head3.appendChild(secTitle('Sources'));
+    head3.appendChild(el('p', 'xp-lead', 'The evidence behind the figures in this report.'));
+    pack.add(head3, true);
+    var n = 0;
 
-    /* ---------- 3. estimated range per role ---------- */
-    var perRole = reports.length ? reports : [{ role: req.jobTitle || 'Role', report: result }];
+    var shown0 = '';
+    var adUrls = [];
     perRole.forEach(function (r) {
       if (!r || !r.report) return;
-      var rep = r.report;
-      var heading = 'Estimated range · ' + (r.role || (rep.request && rep.request.jobTitle) || 'Role');
-      var units = benchUnits(rep.salary || {}, heading);
-      units.forEach(function (u, i) { pack.add(u, i === 0); });
+      var bb = XM.benchmark(r.report.salary || {});
+      if (!bb.available) return;
+      (bb.cells || []).concat(bb.others || []).forEach(function (c) {
+        if (!c || !c.present) return;
+        if (!shown0 && c.shown && !tooOld(c.shown)) shown0 = c.shown;
+        (c.sources || []).forEach(function (x) {
+          var u = x.url || x;
+          if (typeof u === 'string' && !tooOld(u) && adUrls.indexOf(u) < 0) adUrls.push(u);
+        });
+      });
     });
+    pack.add(sourceRow(++n, 'Winners benchmark', 'Compiled from Winners sources' + (shown0 ? ', updated ' + shown0 : ''), shown0));
+    adUrls.forEach(function (u) { pack.add(sourceRow(++n, 'Verified job advertisement', u, '')); });
 
-    /* ---------- 4. outlook 2027 and market sources ---------- */
-    var hasMarket = !!mkData();
-    if (hasMarket) {
-      perRole.forEach(function (r) {
-        if (!r || !r.report) return;
-        var rl = r.role || (r.report.request && r.report.request.jobTitle) || 'Role';
-        outlookUnits(r.report.salary || {}, rl).forEach(function (u, i) { pack.add(u, i === 0); });
+    var mk = mkData();
+    if (mk) {
+      matchedTitles.forEach(function (mt) {
+        cleanSources((mk.sources && mk.sources[mt]) || []).forEach(function (x) {
+          pack.add(sourceRow(++n, x.name, [x.kind, x.url].filter(Boolean).join(' · '), ''));
+        });
       });
-      outlookMethod().forEach(function (u, i) { pack.add(u, i === 0); });
-      perRole.forEach(function (r) {
-        if (!r || !r.report) return;
-        var rl = r.role || (r.report.request && r.report.request.jobTitle) || 'Role';
-        marketUnits(r.report.salary || {}, rl).forEach(function (u, i) { pack.add(u, i === 0); });
+      (mk.factors || []).forEach(function (f) {
+        if (!f.url || tooOld([f.label, f.fact, f.source, f.url].join(' '))) return;
+        pack.add(sourceRow(++n, f.source, 'Pay movement · ' + (f.url || ''), ''));
       });
-      movementUnits().forEach(function (u, i) { pack.add(u, i === 0); });
     }
 
-    /* ---------- 5. feedback ---------- */
-    var s6 = el('div', 'xp-sec');
-    s6.appendChild(secTitle('Employee feedback'));
-    var fb = XM.stateOf('feedback', { status: feedback.status, independent: feedback.independent_sources || 0 });
-    var fbLine = 'Evidence state: ' + fb + '.';
-    if (feedback.limitations && feedback.limitations.length) fbLine += ' ' + feedback.limitations.join(' ');
-    s6.appendChild(el('p', 'xp-lead', fbLine));
-    var cat = feedback.categories || {};
-    var catRows = Object.keys(cat).map(function (k) { return [clean(k), clean(cat[k])]; });
-    if (catRows.length && fb !== 'Insufficient') s6.appendChild(table(['Dimension', 'Signal'], catRows));
-    pack.add(s6);
-
-    /* ---------- 6. sources ---------- */
-    var s9head = el('div', 'xp-sec');
-    s9head.appendChild(secTitle('Sources'));
-    s9head.appendChild(el('p', 'xp-lead',
-      'Every source the tool collected. Dates are the ones the search provider returned; a missing date means none was returned.'));
-    pack.add(s9head, true);
-    sources.forEach(function (s) {
-      var row = el('div', 'xp-srcrow');
-      row.appendChild(el('div', 'n', String(s.id).padStart(2, '0')));
-      var t = el('div', 't');
-      t.appendChild(el('div', 'ti', s.title || s.domain || 'Public source'));
-      t.appendChild(el('div', 'me', [s.domain, clean(s.sourceType || 'public source')].filter(Boolean).join(' · ') + ' · ' + (s.url || '')));
-      row.appendChild(t);
-      row.appendChild(el('div', 'd' + (s.date ? '' : ' missing'), s.date || 'no date'));
-      pack.add(row);
+    var dated = sources.filter(function (s) { return dateOk(s.date) && !tooOld([s.title, s.url].join(' ')); });
+    var skipped = sources.length - dated.length;
+    dated.forEach(function (s) {
+      pack.add(sourceRow(++n, s.title || s.domain || 'Public source',
+        [s.domain, clean(s.sourceType || 'public source')].filter(Boolean).join(' · ') + (s.url ? ' · ' + s.url : ''), s.date));
     });
+    if (skipped > 0) pack.add(el('p', 'xp-note', skipped + (skipped === 1 ? ' further collected source is' : ' further collected sources are') + ' not listed because it carries no publication date from 2025 onward.'));
 
-    /* ---------- methodology ---------- */
-    var s10 = el('div', 'xp-sec');
-    s10.appendChild(secTitle('Methodology & limits'));
-    var ul = el('ul', 'xp-list');
-    ['Salary ranges come from the approved Winners benchmark file, read as given. No figure is recomputed or rounded in this report.',
-     'The benchmark describes a job title in a company segment (SME and local, or Large and multinational). It does not describe this employer.',
-     'Company pages are not opened by the tool. Characterisation rests on search-result excerpts, so the strongest status it can reach is LIKELY.',
-     'The Outlook 2027 section is a modelled scenario built from published pay-movement figures. It is kept apart from the benchmark and changes no benchmark figure.',
-     'Market sources are cross-checks shown beside the benchmark. None of them enters any band.',
-     'Collected public figures are individual observations. Figures that failed the checks are counted, never shown.']
-      .forEach(function (n) { ul.appendChild(el('li', '', n)); });
-    s10.appendChild(ul);
-    var disc = el('div', 'xp-disc');
-    disc.appendChild(el('b', '', 'Disclaimer. '));
-    disc.appendChild(document.createTextNode(DISCLAIMER));
-    s10.appendChild(disc);
-    pack.add(s10);
+    /* collected public figures that passed the checks and are dated 2025 or later */
+    var figs = [];
+    perRole.forEach(function (r) {
+      if (!r || !r.report) return;
+      XM.passedMentions(r.report.salary || {}).forEach(function (x) {
+        if (dateOk(x.publication_date)) figs.push(x);
+      });
+    });
+    if (figs.length) {
+      var fs = el('div', 'xp-sec');
+      fs.appendChild(el('div', 'xp-sub', 'Collected public figures'));
+      fs.appendChild(table(['Figure', 'Source', 'Published'], figs.map(function (x) {
+        return [XM.fmt(x.monthly_min) + ' – ' + XM.fmt(x.monthly_max) + ' ' + (x.currency || 'EGP') + ' / month',
+          x.source_title || x.source_url || 'Public source', pubDate(x.publication_date)];
+      })));
+      pack.add(fs);
+    }
 
     pack.finish();
-    /* cover page number */
     var total = pack.pages.length + 1;
     crf.textContent = 'Page 1 of ' + total;
     pack.pages.forEach(function (pg, i) { pg.rf.textContent = 'Page ' + (i + 2) + ' of ' + total; });

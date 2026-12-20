@@ -268,3 +268,13 @@ details.xp-how{margin-top:6px;font-size:12px;color:#5a6577}details.xp-how summar
 .xp-outlook-t td.num{white-space:nowrap}
 @media print{.xp-tabpanel[hidden]{display:block!important}.xp-tabbar{display:none}}
 @media(max-width:640px){.xp-outlook-t{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+
+/* PDF three-page layout */
+.xp-cover-band{padding:30px 46px 28px}
+.xp-cover-name{font-size:38px}
+.xp-cover-main{padding:22px 46px 0}
+table.xp-t.xp-wide{table-layout:fixed;font-size:10px}
+table.xp-t.xp-wide th{font-size:8px;letter-spacing:.4px;white-space:normal}
+table.xp-t.xp-wide td:first-child,table.xp-t.xp-wide th:first-child{width:15%;font-weight:700;color:#15213d}
+table.xp-t.xp-wide td{white-space:normal;word-break:break-word}
+.xp-note{font-size:9.5px;line-height:1.6;color:#6b7487;margin:6px 0 10px}
