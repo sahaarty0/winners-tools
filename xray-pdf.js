@@ -248,7 +248,7 @@
     t.className += ' xp-wide';
     head.appendChild(t);
     var shown = (cm.sme_local && cm.sme_local.shown) || (cm.large_multi && cm.large_multi.shown) || '';
-    head.appendChild(el('p', 'xp-note', 'Benchmark: Winners benchmark' + (shown && !tooOld(shown) ? ', updated ' + shown : '') +
+    head.appendChild(el('p', 'xp-note', 'Benchmark: Winners benchmark' + (shown && !tooOld(shown) ? (/^adjusted/.test(shown) ? ', ' + shown : ', updated ' + shown) : '') +
       '. Net is monthly take-home after employee insurance and income tax. ' +
       (outlook ? 'Outlook 2027 is a modelled scenario from published pay-movement figures, not a measured figure.' : '')));
     if (b.under) head.appendChild(el('p', 'xp-note', b.under));
@@ -415,7 +415,7 @@
         });
       });
     });
-    pack.add(sourceRow(++n, 'Winners benchmark', 'Compiled from Winners sources' + (shown0 ? ', updated ' + shown0 : ''), '', shown0));
+    pack.add(sourceRow(++n, 'Winners benchmark', 'Compiled from Winners sources' + (shown0 ? (/^adjusted/.test(shown0) ? ', ' + shown0 : ', updated ' + shown0) : ''), '', shown0));
     adUrls.forEach(function (u) { pack.add(sourceRow(++n, 'Verified job advertisement', '', u, '')); });
 
     var mk = mkData();

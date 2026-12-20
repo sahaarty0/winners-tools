@@ -372,6 +372,7 @@
   }
 
   /* Benchmark cell: label, number, segment, vintage, state, evidence sentence verbatim. */
+  var OLDY = /\b(19\d\d|20[01]\d|202[0-4])\b/;
   function cellNode(b, c) {
     var box = el('div', 'xp-cell' + (c.headline ? ' xp-cell-head' : ''));
     var top = el('div', 'xp-cell-top');
@@ -386,17 +387,10 @@
     box.appendChild(fig);
     if (!c.medianOnly && c.net && c.net.central != null) box.appendChild(el('div', 'xp-cell-sub', 'Central ' + XM.fmt(c.net.central) + ' net'));
     if (c.gross) box.appendChild(el('div', 'xp-cell-sub', 'Gross ' + (c.medianOnly ? XM.fmt(c.gross.central) : XM.rangeStr(c.gross)) + ' EGP' + (!c.medianOnly && c.gross.central != null ? ' · central ' + XM.fmt(c.gross.central) : '')));
-    box.appendChild(el('div', 'xp-cell-sub', 'Compiled benchmark data · updated ' + (c.shown || c.vintage)));
-    if (c.cellLabel) box.appendChild(el('div', 'xp-cell-sub', 'Cell: ' + c.cellLabel));
-    if (c.levelLine) box.appendChild(el('div', 'xp-cell-sub', c.levelLine));
-    if (c.note) box.appendChild(el('div', 'xp-cell-note', c.note));
-    if (c.evidence || (c.detail && c.detail.length)) {
-      var hw = el('details', 'xp-how');
-      hw.appendChild(el('summary', '', 'How this range was built'));
-      hw.appendChild(el('div', 'xp-cell-ev', 'Vintage: ' + c.vintage + (c.evidence ? '. ' + c.evidence : '')));
-      (c.detail || []).forEach(function (d) { hw.appendChild(el('div', 'xp-cell-ev', d)); });
-      box.appendChild(hw);
-    }
+    box.appendChild(el('div', 'xp-cell-sub', 'Winners benchmark · ' + (/^adjusted/.test(c.shown || '') ? c.shown : 'updated ' + (c.shown || ''))));
+    if (c.cellLabel && !OLDY.test(c.cellLabel)) box.appendChild(el('div', 'xp-cell-sub', 'Cell: ' + c.cellLabel));
+    if (c.levelLine && !OLDY.test(c.levelLine)) box.appendChild(el('div', 'xp-cell-sub', c.levelLine));
+    if (c.note && !OLDY.test(c.note)) box.appendChild(el('div', 'xp-cell-note', c.note));
     if (c.seg === 'sme_local') {
       box.appendChild(el('div', 'xp-cell-sub', c.countLine));
       if (c.sources.length === 1) {
@@ -405,10 +399,10 @@
         box.appendChild(a);
       }
     }
-    if (c.detail.length) {
+    if (c.seg === 'sme_local' && c.detail.length) {
       var d = el('details', 'xp-detail');
       d.appendChild(el('summary', '', 'Detail'));
-      c.detail.forEach(function (t) { d.appendChild(el('div', 'xp-cell-sub', t)); });
+      c.detail.filter(function (t) { return !OLDY.test(t); }).forEach(function (t) { d.appendChild(el('div', 'xp-cell-sub', t)); });
       if (c.seg === 'sme_local' && c.sources.length > 1) c.sources.forEach(function (u) {
         var a2 = el('a', 'xp-link', u); a2.href = u; a2.target = '_blank'; a2.rel = 'noopener'; d.appendChild(a2);
       });
@@ -795,7 +789,7 @@
     var b = XM.benchmark(m.salary);
     if (b.available) b.cells.forEach(function (c) {
       row('Benchmark · ' + c.segLabel, c.present ? c.state : 'Insufficient',
-        c.present ? ('Compiled benchmark data, updated ' + (c.shown || c.vintage) + '.') : c.note);
+        c.present ? ('Compiled benchmark data, ' + (/^adjusted/.test(c.shown || '') ? c.shown : 'updated ' + (c.shown || '')) + '.') : c.note);
     }); else row('Benchmark', 'Insufficient', b.message);
     var men = XM.passedMentions(m.salary);
     row('Collected public figures', XM.stateOf('mentions', { count: men.length }),
@@ -885,7 +879,7 @@
     var b = XM.benchmark(m.salary);
     if (b.available) {
       b.cells.forEach(function (c) {
-        L.push(b.label + ' · ' + c.segLabel + ': ' + (c.present ? (c.medianOnly ? XM.fmt(c.central) + ' (median only)' : XM.rangeStr(c.net) + ' net') + ' EGP / month · ' + c.vintage + ' · ' + c.state : c.note));
+        L.push(b.label + ' · ' + c.segLabel + ': ' + (c.present ? (c.medianOnly ? XM.fmt(c.central) + ' (median only)' : XM.rangeStr(c.net) + ' net') + ' EGP / month · ' + (c.shown || '') + ' · ' + c.state : c.note));
       });
       if (b.notice) L.push(b.notice);
       L.push(b.under);
