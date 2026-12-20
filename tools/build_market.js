@@ -17,14 +17,23 @@ const fs = require('fs');
 const bm = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const T = bm.conversion_table;
 
-function netFromGross(g) {
-  const ins = T.employee_insurance_rate * Math.min(g, T.insurable_wage_cap_monthly);
-  const taxable = (g - ins) * 12 - T.personal_exemption_annual;
+/* Law 91/2005 as amended by Law 7/2024, Article 8: one table per class of annual net income.
+   Above 600,000 the lowest slices fall away class by class (phase_out_above_600000 in the file).
+   Annual net income is rounded down to the nearest 10 before tax.
+   P2026 matches the file (11 percent, cap 16,700). P2027 = from 1 Jan 2027 (11.5 percent, cap 19,300; Law 148/2019 art. 19). */
+const P2026 = { rate: T.employee_insurance_rate, cap: T.insurable_wage_cap_monthly };
+const P2027 = { rate: 0.115, cap: 19300 };
+function slicesFor(taxable) {
+  if (taxable <= 600000) return T.brackets.map(b => [b.from, b.to == null ? Infinity : b.to, b.rate]);
+  const c = T.phase_out_above_600000.classes.filter(c => taxable > c.net_income_over && (c.to == null || taxable <= c.to))[0];
+  return c.slices.map(x => [x[0], x[1] == null ? Infinity : x[1], x[2]]);
+}
+function netFromGross(g, P) {
+  P = P || P2026;
+  const ins = P.rate * Math.min(g, P.cap);
+  const taxable = Math.floor(((g - ins) * 12 - T.personal_exemption_annual) / 10) * 10;
   let tax = 0;
-  T.brackets.forEach(b => {
-    const hi = b.to == null ? Infinity : b.to;
-    if (taxable > b.from) tax += (Math.min(taxable, hi) - b.from) * b.rate;
-  });
+  slicesFor(taxable).forEach(x => { if (taxable > x[0]) tax += (Math.min(taxable, x[1]) - x[0]) * x[2]; });
   return Math.round(g - ins - tax / 12);
 }
 
@@ -40,26 +49,12 @@ bm.roles.forEach(r => {
   if (L && L.present) {
     ['floor', 'central', 'ceiling'].forEach(k => {
       same(L.base_2024.gross[k], L.base_2024.net[k], r.id + ' base_2024 ' + k);
+      same(L.band_2026.gross[k], L.band_2026.net[k], r.id + ' band_2026 ' + k);
     });
   }
 });
 if (bad.length) { console.error('Net function does not reproduce the benchmark:\n' + bad.join('\n')); process.exit(1); }
-console.error('gate 1 ok: ' + checked + ' gross -> net pairs reproduced exactly (worked examples, SME cells, 2024 base cells)');
-
-/* ---- finding (reported, not changed): how the file's own 2026 Large net cells were made ---- */
-let sc = 0, scOk = 0, maxDev = 0, devs = 0;
-bm.roles.forEach(r => {
-  const L = r.large_multi; if (!(L && L.present)) return;
-  ['floor', 'central', 'ceiling'].forEach(k => {
-    sc++;
-    if (Math.round(L.base_2024.net[k] * L.factor) === L.band_2026.net[k]) scOk++;
-    const viaTable = netFromGross(L.band_2026.gross[k]);
-    const dev = (L.band_2026.net[k] - viaTable) / viaTable;
-    if (viaTable !== L.band_2026.net[k]) devs++;
-    if (Math.abs(dev) > Math.abs(maxDev)) maxDev = dev;
-  });
-});
-console.error('finding: ' + scOk + '/' + sc + ' Large 2026 net cells equal 2024 net x factor (not gross taken through the table); ' + devs + ' differ from the table result, largest by ' + (maxDev * 100).toFixed(1) + ' percent. File left unchanged.');
+console.error('gate 1 ok: ' + checked + ' gross -> net pairs reproduced exactly (worked examples, SME cells, 2024 base cells, 2026 Large cells)');
 
 /* ---- gate 2: the file's own 2026 band must equal base_2024 x its factor ---- */
 let g2 = 0;
@@ -79,7 +74,7 @@ const to2027 = toMercer2026 * F.y2027;       /* 2024 survey level -> 2027 level 
 
 function scale(band, f) {
   const o = { gross: {}, net: {} };
-  ['floor', 'central', 'ceiling'].forEach(k => { const g = Math.round(band[k] * f); o.gross[k] = g; o.net[k] = netFromGross(g); });
+  ['floor', 'central', 'ceiling'].forEach(k => { const g = Math.round(band[k] * f); o.gross[k] = g; o.net[k] = netFromGross(g, P2027); });
   return o;
 }
 
@@ -152,7 +147,7 @@ const out = {
   outlook: outlook,
   sources: sources,
   notes: {
-    outlook: 'Modelled projection of the level after 2027 pay reviews. It is not a measured figure and does not replace the benchmark.',
+    outlook: 'Modelled projection of the level after 2027 pay reviews. It is not a measured figure and does not replace the benchmark. Net is worked out with the 2027 employee insurance (11.5 and a monthly insurable wage cap of 19,300 from 1 January 2027) and the current income tax table.',
     sme: 'The 2027 factor is a pay-review average. It is applied to December 2026 hiring ads as an approximation.',
     paylab: 'Paylab figures are self-reported gross pay per month with bonuses. The benchmark Large segment is basic salary from a licensed survey. The two are not the same measure.'
   }
