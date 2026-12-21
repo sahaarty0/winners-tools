@@ -403,10 +403,16 @@ The salary block now has three tabs: **Benchmark** (unchanged, from `benchmark_v
 
 ## Benchmark file reader (branch xray-v81, not merged)
 
-- `benchmark_v8_1.json` is served as a static file and read by `xray-bench.js`. No title or role name is written in the code. Swap the file and the titles, levels, market references and the insurance block change with it. The reader accepts any `release` or `version` string.
+- `benchmark_v8_2.json` is served as a static file and read by `xray-bench.js`. No title or role name is written in the code. Swap the file and the titles, levels, market references and the insurance block change with it. The reader accepts any `release` or `version` string.
 - A title in the file is shown as it is. A title not in the file goes to an AI mapper (`mapBenchmarkTitle`, source in `tools/TitleMap.gs`); when the mapper is missing or fails, a local nearest-title match is used. Either way the result carries the label "مطابقة تقديرية", the requested title, the nearest title, the level and one line of reason. Nothing at all in the file gives one plain line, "مفيش داتا كافية".
 - The seven anchored roles keep the live cells (gross and net, Outlook, Market sources). The file's own market references and the insurance and tax block sit beside them.
 - The word Unknown is not printed. A company that cannot be classified shows both segments as numbers and one line saying so.
 - The insurance and tax block is information only. No cost-to-company figure is computed or printed.
 - `xray-ui.js` carries the six parked interface fixes. Print, Copy summary and Export PDF come from this layer, so the copy of those buttons in `xray-ui.js` stays off when the layer is present.
 - Backend: `tools/TitleMap.gs` is written and tested against a mock. It is NOT deployed: `Proxy.gs` has to name it and a new Apps Script version has to be published.
+
+## v8.2 (one base)
+
+- `benchmark_v8_2.json` replaces v8.1. Every net figure (7 roles, 7 levels, 99 titles, market postings) is the gross taken through one table: Article 8 of Law 91/2005 as replaced by Law 7 of 2024, six columns chosen by annual taxable income after the 20,000 exemption, annual base rounded down to 10. `tools/bench_lib.py` holds that function and `tools/build_v82.py` rebuilds the file from v8.1.
+- Net on the 2026 insurance cap (16,700) is stated in `conversion_table.computed_on`. The scheduled 2027 cap (19,300) is in `social_insurance.cap_schedule` and is shown beside the numbers. Switching the basis to 2027 is a decision, not a default.
+- Method change from v8.1: large and multinational 2026 net was 2024 net times 1.3689; it is now 2026 gross converted by the table. The survey publishes gross only.

@@ -272,7 +272,8 @@
     if (i.insurance) {
       rows.push(['Employee insurance share', X.pct(i.insurance.employee) + ' of the insured wage']);
       rows.push(['Employer insurance share', X.pct(i.insurance.employer) + ' of the insured wage']);
-      if (i.insurance.cap != null) rows.push(['Insured wage cap', XM.fmt(i.insurance.cap) + ' EGP / month']);
+      if (i.insurance.cap != null) rows.push(['Insured wage cap' + (i.insurance.capYear ? ' (' + i.insurance.capYear + ', used for the figures)' : ''), XM.fmt(i.insurance.cap) + ' EGP / month']);
+      if (i.insurance.capNext) rows.push(['Insured wage cap from 1 January ' + i.insurance.capNext.year, XM.fmt(i.insurance.capNext.cap) + ' EGP / month, scheduled']);
       rows.push(['Employer by risk', i.insurance.employerParts.map(function (p) { return X.label(p[0]) + ' ' + X.pct(p[1]); }).join(' · ')]);
       rows.push(['Employee by risk', i.insurance.employeeParts.map(function (p) { return X.label(p[0]) + ' ' + X.pct(p[1]); }).join(' · ')]);
     }
@@ -281,6 +282,7 @@
         rows.push([k === 0 ? 'Income tax brackets, annual taxable income (EGP)' : '', (b.to == null ? 'Above ' + XM.fmt(b.from) : XM.fmt(b.from) + ' – ' + XM.fmt(b.to)) + ' : ' + X.pct(b.rate)]);
       });
       if (i.tax.exemption != null) rows.push(['Personal exemption', XM.fmt(i.tax.exemption) + ' EGP / year']);
+      if (i.tax.note) rows.push(['Tax table note', i.tax.note]);
     }
     box.appendChild(table(['Item', 'Detail'], rows));
     box.appendChild(el('p', 'xp-note', 'Information only. It is not a cost-to-company figure.' + (i.retrieved ? ' Retrieved ' + i.retrieved + '.' : '')));

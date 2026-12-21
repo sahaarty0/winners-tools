@@ -1,11 +1,11 @@
 /* Company X-Ray - benchmark reader (data only, no page code).
-   Reads benchmark_v8_1.json as it is. No role or title name appears in this file: titles, levels, families,
+   Reads benchmark_v8_2.json as it is. No role or title name appears in this file: titles, levels, families,
    market references and the insurance block all come from the JSON, so a title added to the file shows up
    with no code change. The only text written here is the wording around the numbers. */
 (function () {
   'use strict';
 
-  var FILE = '/benchmark_v8_1.json';
+  var FILE = '/benchmark_v8_2.json';
   var NO_DATA = 'مفيش داتا كافية';
   var APPROX = 'مطابقة تقديرية';
   var NOT_CLASSIFIED = 'الشركة غير مصنفة';
@@ -202,6 +202,10 @@
 
   /* Insurance and tax, information only. Nothing here is added up into a cost to the company. */
   function host(u) { return String(u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0]; }
+  function capNext(si) {
+    var c = (si.cap_schedule || []).filter(function (x) { return num(x.year) > num(si.computed_on_cap_year); })[0];
+    return c ? { year: num(c.year), cap: num(c.insurable_wage_cap_monthly), status: clean(c.status || '') } : null;
+  }
   function info() {
     var ct = D && D.conversion_table;
     if (!ct) return null;
@@ -210,13 +214,16 @@
     if (si) {
       out.insurance = {
         employer: num(si.employer_rate), employee: num(si.employee_rate), cap: num(si.insurable_wage_cap_monthly),
+        capYear: num(si.computed_on_cap_year), capNext: capNext(si),
         employerParts: Object.keys(si.employer_breakdown || {}).map(function (k) { return [k, num(si.employer_breakdown[k])]; }),
         employeeParts: Object.keys(si.employee_breakdown || {}).map(function (k) { return [k, num(si.employee_breakdown[k])]; }),
         sources: (si.sources || []).map(function (u) { return { url: u, host: host(u) }; }),
         note: clean(si.display_note || '')
       };
     }
+    var it = ct.income_tax || null;
     out.tax = {
+      note: it ? 'Annual taxable income is rounded down to the nearest 10. Above ' + String(num((it.thresholds || [])[0]) || '').replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' the lowest bands fall away column by column (Article 8); the table shown is the first column.' : '',
       brackets: (ct.brackets || []).map(function (b) { return { from: num(b.from), to: num(b.to), rate: num(b.rate) }; }),
       exemption: num(ct.personal_exemption_annual),
       sources: (ct.sources || []).map(function (u) { return { url: u, host: host(u) }; })

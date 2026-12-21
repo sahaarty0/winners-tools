@@ -504,7 +504,8 @@
       var s = i.insurance;
       box.appendChild(bxLine('', 'Employee insurance share: ' + X.pct(s.employee) + ' of the insured wage'));
       box.appendChild(bxLine('', 'Employer insurance share: ' + X.pct(s.employer) + ' of the insured wage'));
-      if (s.cap != null) box.appendChild(bxLine('', 'Insured wage cap: ' + fm(s.cap) + ' EGP / month'));
+      if (s.cap != null) box.appendChild(bxLine('', 'Insured wage cap' + (s.capYear ? ' (' + s.capYear + ', used for the figures)' : '') + ': ' + fm(s.cap) + ' EGP / month'));
+      if (s.capNext) box.appendChild(bxLine('', 'Insured wage cap from 1 January ' + s.capNext.year + ': ' + fm(s.capNext.cap) + ' EGP / month, scheduled'));
       var d1 = el('details', 'xp-detail');
       d1.appendChild(el('summary', '', 'Breakdown by risk'));
       d1.appendChild(bxLine('', 'Employer: ' + s.employerParts.map(function (p) { return X.label(p[0]) + ' ' + X.pct(p[1]); }).join(' · ')));
@@ -518,6 +519,7 @@
         d2.appendChild(bxLine('', (b.to == null ? 'Above ' + fm(b.from) : fm(b.from) + ' – ' + fm(b.to)) + ' : ' + X.pct(b.rate)));
       });
       if (i.tax.exemption != null) d2.appendChild(bxLine('', 'Personal exemption: ' + fm(i.tax.exemption) + ' EGP / year'));
+      if (i.tax.note) d2.appendChild(bxLine('', i.tax.note));
       box.appendChild(d2);
     }
     var links = el('div', 'xp-cell-sub');

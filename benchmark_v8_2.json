@@ -1,7 +1,7 @@
 {
  "document": "Egypt HR Salary Benchmark - two segments",
- "version": "1.1.1",
- "generated": "2026-12-20",
+ "version": "1.1.2",
+ "generated": "2026-12-21",
  "currency": "EGP",
  "basis": "monthly net (primary); monthly gross printed beside every cell",
  "label": "ad-based where the segment is SME and local; modelled estimate where the segment is large and multinational",
@@ -50,10 +50,10 @@
   ]
  },
  "conversion_table": {
-  "law": "Income Tax Law 91/2005 as amended by Law 7 of 2024",
+  "law": "Income Tax Law 91/2005 as amended by Law 7 of 2024 (Articles 8 and 13), effective 1 March 2024",
   "sources": [
-   "https://www.deloitte.com/middle-east/en/services/tax/perspectives/amendment-to-tax-brackets-and-annual-personal-exemption.html",
-   "https://ab-accountants.com/en/blog/salary-income-tax-brackets/"
+   "https://eta.gov.eg/sites/default/files/2024-03/law_no.7-2024.pdf",
+   "https://www.deloitte.com/middle-east/en/services/tax/perspectives/amendment-to-tax-brackets-and-annual-personal-exemption.html"
   ],
   "brackets": [
    {
@@ -83,19 +83,14 @@
    },
    {
     "from": 400000,
-    "to": 1200000,
-    "rate": 0.25
-   },
-   {
-    "from": 1200000,
     "to": null,
-    "rate": 0.275
+    "rate": 0.25
    }
   ],
   "personal_exemption_annual": 20000,
   "employee_insurance_rate": 0.11,
   "insurable_wage_cap_monthly": 16700,
-  "formula": "insurance = 11% x min(gross, 16,700); taxable_annual = (gross - insurance) x 12 - 20,000; tax = brackets; net = gross - insurance - tax/12",
+  "formula": "insurance = employee rate x min(gross, cap); taxable_annual = (gross - insurance) x 12 - 20,000, rounded down to the nearest 10; tax = bands of the Article 8 column that taxable_annual falls in; net = gross - insurance - tax / 12",
   "worked_examples": [
    {
     "gross": 7000,
@@ -123,7 +118,7 @@
    },
    {
     "gross": 100000,
-    "net": 76143
+    "net": 74872
    }
   ],
   "social_insurance": {
@@ -150,9 +145,206 @@
     "https://www.taxathand.com/article/20369/Egypt/2021/Executive-regulations-governing-Social-Insurance-and-Pension-Law-issued/legal"
    ],
    "retrieved": "2026-12-21",
-   "display_note": "Information only, shown beside the salary. Employer share, employee share and income tax, each with its source and year. The tool must not compute cost-to-company from this and must not print a CTC figure."
+   "display_note": "Information only, shown beside the salary. Employer share, employee share and income tax, each with its source and year. The tool must not compute cost-to-company from this and must not print a CTC figure.",
+   "cap_schedule": [
+    {
+     "year": 2026,
+     "insurable_wage_cap_monthly": 16700,
+     "status": "in force",
+     "sources": [
+      "https://www.bdo.global/en-gb/insights/tax/expatriate-tax/egypt-maximum-and-minimum-salaries-subject-to-social-insurance-increased",
+      "https://enterpriseam.com/egypt/2025/12/01/national-organization-for-social-ins-raises-minimum-insurable-wage-to-egp-2-7k/"
+     ]
+    },
+    {
+     "year": 2027,
+     "insurable_wage_cap_monthly": 19300,
+     "status": "scheduled, from the 2019 schedule of 15 percent annual rises; not an announced NOSI figure at the retrieval date",
+     "sources": [
+      "https://taxsummaries.pwc.com/Egypt/Individual/Other-taxes",
+      "https://www2.deloitte.com/jo/en/pages/tax/articles/new-wage-caps-for-social-security-contributions.html"
+     ]
+    }
+   ],
+   "computed_on_cap_year": 2026,
+   "cap_note": "Figures in this file use the 2026 cap of 16,700. From 1 January 2027 the scheduled cap is 19,300; net above the cap is then lower by roughly 200 EGP a month. Which cap a number was computed on is stated here and in conversion_table.computed_on."
   },
-  "note": "Income tax brackets and employee insurance produce the net figures. The social_insurance block is reference information for display only."
+  "note": "Income tax brackets and employee insurance produce the net figures. The social_insurance block is reference information for display only.",
+  "income_tax": {
+   "rule": "Article 8 is a six-column table. The column is chosen by total annual taxable income; each higher column drops the lowest band, so that band is re-taxed at the next rate from the first pound.",
+   "column_selected_on": "annual taxable income after the personal exemption",
+   "rounding": "annual taxable income is rounded down to the nearest 10 before the table is applied",
+   "personal_exemption_annual": 20000,
+   "effective_from": "2024-03-01",
+   "thresholds": [
+    600000,
+    700000,
+    800000,
+    900000,
+    1200000
+   ],
+   "columns": [
+    {
+     "id": "c1",
+     "taxable_over": 0,
+     "taxable_up_to": 600000,
+     "bands": [
+      {
+       "from": 0,
+       "to": 40000,
+       "rate": 0.0
+      },
+      {
+       "from": 40000,
+       "to": 55000,
+       "rate": 0.1
+      },
+      {
+       "from": 55000,
+       "to": 70000,
+       "rate": 0.15
+      },
+      {
+       "from": 70000,
+       "to": 200000,
+       "rate": 0.2
+      },
+      {
+       "from": 200000,
+       "to": 400000,
+       "rate": 0.225
+      },
+      {
+       "from": 400000,
+       "to": null,
+       "rate": 0.25
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "taxable_over": 600000,
+     "taxable_up_to": 700000,
+     "bands": [
+      {
+       "from": 0,
+       "to": 55000,
+       "rate": 0.1
+      },
+      {
+       "from": 55000,
+       "to": 70000,
+       "rate": 0.15
+      },
+      {
+       "from": 70000,
+       "to": 200000,
+       "rate": 0.2
+      },
+      {
+       "from": 200000,
+       "to": 400000,
+       "rate": 0.225
+      },
+      {
+       "from": 400000,
+       "to": null,
+       "rate": 0.25
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "taxable_over": 700000,
+     "taxable_up_to": 800000,
+     "bands": [
+      {
+       "from": 0,
+       "to": 70000,
+       "rate": 0.15
+      },
+      {
+       "from": 70000,
+       "to": 200000,
+       "rate": 0.2
+      },
+      {
+       "from": 200000,
+       "to": 400000,
+       "rate": 0.225
+      },
+      {
+       "from": 400000,
+       "to": null,
+       "rate": 0.25
+      }
+     ]
+    },
+    {
+     "id": "c4",
+     "taxable_over": 800000,
+     "taxable_up_to": 900000,
+     "bands": [
+      {
+       "from": 0,
+       "to": 200000,
+       "rate": 0.2
+      },
+      {
+       "from": 200000,
+       "to": 400000,
+       "rate": 0.225
+      },
+      {
+       "from": 400000,
+       "to": null,
+       "rate": 0.25
+      }
+     ]
+    },
+    {
+     "id": "c5",
+     "taxable_over": 900000,
+     "taxable_up_to": 1200000,
+     "bands": [
+      {
+       "from": 0,
+       "to": 400000,
+       "rate": 0.225
+      },
+      {
+       "from": 400000,
+       "to": null,
+       "rate": 0.25
+      }
+     ]
+    },
+    {
+     "id": "c6",
+     "taxable_over": 1200000,
+     "taxable_up_to": null,
+     "bands": [
+      {
+       "from": 0,
+       "to": 1200000,
+       "rate": 0.25
+      },
+      {
+       "from": 1200000,
+       "to": null,
+       "rate": 0.275
+      }
+     ]
+    }
+   ]
+  },
+  "brackets_note": "First column only (annual taxable income up to 600,000). Higher columns are in income_tax.columns. The earlier seven-row flat ladder is removed because it cannot express the rule.",
+  "computed_on": {
+   "insurance_year": 2026,
+   "employee_insurance_rate": 0.11,
+   "insurable_wage_cap_monthly": 16700,
+   "note": "Every net figure in this file is computed on the 2026 insurance cap. It is a parameter, not a constant: the 2027 cap is in social_insurance.cap_schedule."
+  }
  },
  "roles": [
   {
@@ -215,9 +407,9 @@
       "ceiling": 28210
      },
      "net": {
-      "floor": 13941,
-      "central": 19043,
-      "ceiling": 22167
+      "floor": 13555,
+      "central": 19044,
+      "ceiling": 22085
      }
     },
     "evidence": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
@@ -282,9 +474,9 @@
       "ceiling": 27007
      },
      "net": {
-      "floor": 14922,
-      "central": 16242,
-      "ceiling": 21219
+      "floor": 14659,
+      "central": 16132,
+      "ceiling": 21153
      }
     },
     "evidence": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
@@ -340,8 +532,8 @@
     "net": {
      "basis": "monthly_net",
      "floor": 19985,
-     "central": 26378,
-     "ceiling": 49893
+     "central": 26379,
+     "ceiling": 49331
     },
     "evidence": "modelled estimate from 4 verified ad(s) - not a measured range",
     "sources": [
@@ -368,8 +560,8 @@
      },
      "net": {
       "floor": 31578,
-      "central": 45297,
-      "ceiling": 76037
+      "central": 44964,
+      "ceiling": 74766
      }
     },
     "chain": "x1.17 (2025 proxy, Marsh 2026 actual) then x1.17 (Marsh actual 2026)",
@@ -381,9 +573,9 @@
       "ceiling": 136696
      },
      "net": {
-      "floor": 43227,
-      "central": 62007,
-      "ceiling": 104087
+      "floor": 42472,
+      "central": 60315,
+      "ceiling": 100731
      }
     },
     "evidence": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
@@ -433,9 +625,9 @@
       "ceiling": 90386
      },
      "net": {
-      "floor": 68933,
-      "central": 68933,
-      "ceiling": 68933
+      "floor": 67662,
+      "central": 67662,
+      "ceiling": 67662
      }
     },
     "chain": "x1.17 (2025 proxy, Marsh 2026 actual) then x1.17 (Marsh actual 2026)",
@@ -447,9 +639,9 @@
       "ceiling": 123729
      },
      "net": {
-      "floor": 94362,
-      "central": 94362,
-      "ceiling": 94362
+      "floor": 91330,
+      "central": 91330,
+      "ceiling": 91330
      }
     },
     "evidence": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
@@ -476,9 +668,9 @@
     },
     "net": {
      "basis": "monthly_net",
-     "floor": 53643,
-     "central": 64893,
-     "ceiling": 112481
+     "floor": 53081,
+     "central": 63622,
+     "ceiling": 110377
     },
     "evidence": "modelled estimate from 2 verified ad(s) - not a measured range",
     "sources": [
@@ -502,9 +694,9 @@
       "ceiling": 241753
      },
      "net": {
-      "floor": 111733,
-      "central": 137664,
-      "ceiling": 179002
+      "floor": 109629,
+      "central": 135560,
+      "ceiling": 176897
      }
     },
     "chain": "x1.17 (2025 proxy, Marsh 2026 actual) then x1.17 (Marsh actual 2026)",
@@ -516,9 +708,9 @@
       "ceiling": 330936
      },
      "net": {
-      "floor": 152951,
-      "central": 188448,
-      "ceiling": 245036
+      "floor": 149472,
+      "central": 184968,
+      "ceiling": 241555
      }
     },
     "evidence": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
@@ -550,9 +742,9 @@
       "ceiling": 90386
      },
      "net": {
-      "floor": 68933,
-      "central": 68933,
-      "ceiling": 68933
+      "floor": 67662,
+      "central": 67662,
+      "ceiling": 67662
      }
     },
     "chain": "x1.17 (2025 proxy, Marsh 2026 actual) then x1.17 (Marsh actual 2026)",
@@ -564,9 +756,9 @@
       "ceiling": 123729
      },
      "net": {
-      "floor": 94362,
-      "central": 94362,
-      "ceiling": 94362
+      "floor": 91330,
+      "central": 91330,
+      "ceiling": 91330
      }
     },
     "evidence": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
@@ -592,12 +784,19 @@
   "pass3_provenance": [
    "Provenance: all 6 survey cells carry a row id and a sheet locator in the observations file; all ad cells carry the URL that was opened, unchanged from v0.6.1 where they were confirmed 21 of 21.",
    "The chain inputs are dated and sourced: Marsh's 17% actual for 2026 (Business Monthly, 13 Nov 2026). The CAPMAS step that was in the earlier draft is removed by his decision and appears nowhere in this file."
+  ],
+  "pass5_one_base_v8_2": [
+   "Tax table: Article 8 as replaced by Law 7 of 2024, six columns chosen by annual taxable income after the 20,000 exemption, annual base rounded down to 10. Reproduces 49,331 for 65,000 gross (49,330.71).",
+   "Roles: all 54 net cells equal the conversion of the gross beside them; identical to the figures in the live tool (v1.0.3).",
+   "Levels: anchors L2, L5, L7 copied from roles; L1, L3, L4, L6 derived from the anchor central with per-segment step factors, as in v8.1; floor 7,240 net on L1.",
+   "Titles: level band nets follow the levels; gross-basis postings are re-converted; survey blocks carry the role band.",
+   "Method change to note: v8.1 large and multinational 2026 net was the 2024 net times 1.3689. In v8.2 it is the 2026 gross (2024 gross times 1.3689) converted by the table. The survey publishes gross only."
   ]
  },
- "release": "v8.1",
- "supersedes": "1.1.0",
- "additive_only": true,
- "additive_note": "every field present in v1.0.2 is retained unchanged, including every role, its figures, its evidence state and the Best Practices Exception label; the level ladder, the title map and the market observations are new keys alongside",
+ "release": "v8.2",
+ "supersedes": "1.1.1",
+ "additive_only": false,
+ "additive_note": "v8.2 changes values. Every net figure now comes from one conversion table (Article 8, six columns, round-down-to-10) applied to gross; the 7 roles, 7 levels and 99 titles share that base. Gross figures, factors on gross, ad bands and survey rows are unchanged.",
  "levels": [
   {
    "id": "l1",
@@ -608,13 +807,13 @@
    "net": {
     "sme_local": {
      "floor": 7240,
-     "central": 8020,
+     "central": 8019,
      "ceiling": 14552
     },
     "large_multi": {
-     "floor": 9406,
-     "central": 12848,
-     "ceiling": 14956
+     "floor": 9230,
+     "central": 12968,
+     "ceiling": 15039
     }
    },
    "gross": null,
@@ -624,8 +823,9 @@
    "anchor_role_id": null,
    "derivation": {
     "from": "L2",
-    "factor": 0.7426,
-    "rule": "L2 band divided by the L2-to-L5 step factor; floor raised to the 7,240 net planning floor from 1 Jan 2027"
+    "factor": 1.3467,
+    "rule": "L2 band divided by the L2-to-L5 step factor; floor raised to the 7,240 net planning floor from 1 Jan 2027",
+    "factor_large_multi": 1.4686
    },
    "derivation_large_multi": 0.6747
   },
@@ -642,9 +842,9 @@
      "ceiling": 19597
     },
     "large_multi": {
-     "floor": 13941,
-     "central": 19043,
-     "ceiling": 22167
+     "floor": 13555,
+     "central": 19044,
+     "ceiling": 22085
     }
    },
    "gross": null,
@@ -668,13 +868,13 @@
    "net": {
     "sme_local": {
      "floor": 10037,
-     "central": 14544,
-     "ceiling": 26391
+     "central": 14545,
+     "ceiling": 26392
     },
     "large_multi": {
-     "floor": 20663,
-     "central": 28225,
-     "ceiling": 32856
+     "floor": 19906,
+     "central": 27967,
+     "ceiling": 32433
     }
    },
    "gross": null,
@@ -685,7 +885,8 @@
    "derivation": {
     "from": "L2",
     "factor": 1.3467,
-    "rule": "L2 band multiplied by the L2-to-L5 step factor"
+    "rule": "L2 band multiplied by the L2-to-L5 step factor",
+    "factor_large_multi": 1.4686
    },
    "derivation_large_multi": 1.4822
   },
@@ -698,13 +899,13 @@
    "net": {
     "sme_local": {
      "floor": 13517,
-     "central": 19587,
-     "ceiling": 35541
+     "central": 19588,
+     "ceiling": 35542
     },
     "large_multi": {
-     "floor": 30627,
-     "central": 41835,
-     "ceiling": 48698
+     "floor": 29233,
+     "central": 41071,
+     "ceiling": 47629
     }
    },
    "gross": null,
@@ -714,8 +915,9 @@
    "anchor_role_id": null,
    "derivation": {
     "from": "L2",
-    "factor": 1.8136,
-    "rule": "L2 band multiplied by two steps of the L2-to-L5 factor"
+    "factor": 1.8137,
+    "rule": "L2 band multiplied by two steps of the L2-to-L5 factor",
+    "factor_large_multi": 2.1566
    },
    "derivation_large_multi": 2.1969
   },
@@ -728,13 +930,13 @@
    "net": {
     "sme_local": {
      "floor": 19985,
-     "central": 26378,
-     "ceiling": 49893
+     "central": 26379,
+     "ceiling": 49331
     },
     "large_multi": {
-     "floor": 43227,
-     "central": 62007,
-     "ceiling": 104087
+     "floor": 42472,
+     "central": 60315,
+     "ceiling": 100731
     }
    },
    "gross": null,
@@ -757,14 +959,14 @@
    "status": "estimated",
    "net": {
     "sme_local": {
-     "floor": 31346,
-     "central": 41373,
-     "ceiling": 78256
+     "floor": 31037,
+     "central": 40967,
+     "ceiling": 76612
     },
     "large_multi": {
-     "floor": 75358,
-     "central": 108098,
-     "ceiling": 181456
+     "floor": 74377,
+     "central": 105624,
+     "ceiling": 176400
     }
    },
    "gross": null,
@@ -774,8 +976,9 @@
    "anchor_role_id": null,
    "derivation": {
     "from": "L5",
-    "factor": 1.5685,
-    "rule": "L5 band multiplied by the L5-to-L7 step factor"
+    "factor": 1.553,
+    "rule": "L5 band multiplied by the L5-to-L7 step factor",
+    "factor_large_multi": 1.7512
    },
    "derivation_large_multi": 1.7433
   },
@@ -787,14 +990,14 @@
    "status": "sourced",
    "net": {
     "sme_local": {
-     "floor": 53643,
-     "central": 64893,
-     "ceiling": 112481
+     "floor": 53081,
+     "central": 63622,
+     "ceiling": 110377
     },
     "large_multi": {
-     "floor": 152951,
-     "central": 188448,
-     "ceiling": 245036
+     "floor": 149472,
+     "central": 184968,
+     "ceiling": 241555
     }
    },
    "gross": null,
@@ -824,7 +1027,7 @@
      "level": "L1",
      "net": {
       "low": 7240,
-      "mid": 8020,
+      "mid": 8019,
       "high": 14552
      },
      "visibility_discount": 1.0,
@@ -862,7 +1065,7 @@
      "level": "L1",
      "net": {
       "low": 7240,
-      "mid": 8020,
+      "mid": 8019,
       "high": 14552
      },
      "visibility_discount": 1.0,
@@ -900,7 +1103,7 @@
      "level": "L1",
      "net": {
       "low": 7240,
-      "mid": 8020,
+      "mid": 8019,
       "high": 14552
      },
      "visibility_discount": 1.0,
@@ -938,7 +1141,7 @@
      "level": "L1",
      "net": {
       "low": 7240,
-      "mid": 8020,
+      "mid": 8019,
       "high": 14552
      },
      "visibility_discount": 1.0,
@@ -976,7 +1179,7 @@
      "level": "L1",
      "net": {
       "low": 7240,
-      "mid": 8020,
+      "mid": 8019,
       "high": 14552
      },
      "visibility_discount": 1.0,
@@ -1014,7 +1217,7 @@
      "level": "L1",
      "net": {
       "low": 7240,
-      "mid": 8020,
+      "mid": 8019,
       "high": 14552
      },
      "visibility_discount": 1.0,
@@ -1052,7 +1255,7 @@
      "level": "L1",
      "net": {
       "low": 7240,
-      "mid": 8020,
+      "mid": 8019,
       "high": 14552
      },
      "visibility_discount": 1.0,
@@ -1090,7 +1293,7 @@
      "level": "L1",
      "net": {
       "low": 7240,
-      "mid": 8020,
+      "mid": 8019,
       "high": 14552
      },
      "visibility_discount": 1.0,
@@ -1128,7 +1331,7 @@
      "level": "L1",
      "net": {
       "low": 7240,
-      "mid": 8020,
+      "mid": 8019,
       "high": 14552
      },
      "visibility_discount": 1.0,
@@ -1166,7 +1369,7 @@
      "level": "L1",
      "net": {
       "low": 7240,
-      "mid": 8020,
+      "mid": 8019,
       "high": 14552
      },
      "visibility_discount": 1.0,
@@ -1204,7 +1407,7 @@
      "level": "L1",
      "net": {
       "low": 7240,
-      "mid": 8020,
+      "mid": 8019,
       "high": 14552
      },
      "visibility_discount": 1.0,
@@ -1293,9 +1496,9 @@
      "row_id": "JM-0139-basic",
      "locator": "sheet 'JM General Market Report 2024' row 148",
      "net": {
-      "floor": 13941,
-      "central": 19043,
-      "ceiling": 22167
+      "floor": 13555,
+      "central": 19044,
+      "ceiling": 22085
      },
      "gross": {
       "floor": 17296,
@@ -1536,9 +1739,9 @@
      "row_id": "JM-0164-basic",
      "locator": "sheet 'JM General Market Report 2024' row 173",
      "net": {
-      "floor": 14922,
-      "central": 16242,
-      "ceiling": 21219
+      "floor": 14659,
+      "central": 16132,
+      "ceiling": 21153
      },
      "gross": {
       "floor": 18676,
@@ -2442,8 +2645,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2480,8 +2683,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2518,8 +2721,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2556,8 +2759,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2594,8 +2797,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2632,8 +2835,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2684,8 +2887,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2722,8 +2925,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2760,8 +2963,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2798,8 +3001,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2836,8 +3039,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2874,8 +3077,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2912,8 +3115,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2950,8 +3153,8 @@
      "level": "L3",
      "net": {
       "low": 10037,
-      "mid": 14544,
-      "high": 26391
+      "mid": 14545,
+      "high": 26392
      },
      "visibility_discount": 1.0,
      "source": "level L3 band, benchmark_v8 levels",
@@ -2988,8 +3191,8 @@
      "level": "L4",
      "net": {
       "low": 13517,
-      "mid": 19587,
-      "high": 35541
+      "mid": 19588,
+      "high": 35542
      },
      "visibility_discount": 1.0,
      "source": "level L4 band, benchmark_v8 levels",
@@ -3049,8 +3252,8 @@
      "level": "L4",
      "net": {
       "low": 13517,
-      "mid": 19587,
-      "high": 35541
+      "mid": 19588,
+      "high": 35542
      },
      "visibility_discount": 1.0,
      "source": "level L4 band, benchmark_v8 levels",
@@ -3087,8 +3290,8 @@
      "level": "L4",
      "net": {
       "low": 13517,
-      "mid": 19587,
-      "high": 35541
+      "mid": 19588,
+      "high": 35542
      },
      "visibility_discount": 1.0,
      "source": "level L4 band, benchmark_v8 levels",
@@ -3125,8 +3328,8 @@
      "level": "L4",
      "net": {
       "low": 13517,
-      "mid": 19587,
-      "high": 35541
+      "mid": 19588,
+      "high": 35542
      },
      "visibility_discount": 1.0,
      "source": "level L4 band, benchmark_v8 levels",
@@ -3163,8 +3366,8 @@
      "level": "L4",
      "net": {
       "low": 13517,
-      "mid": 19587,
-      "high": 35541
+      "mid": 19588,
+      "high": 35542
      },
      "visibility_discount": 1.0,
      "source": "level L4 band, benchmark_v8 levels",
@@ -3201,8 +3404,8 @@
      "level": "L4",
      "net": {
       "low": 13517,
-      "mid": 19587,
-      "high": 35541
+      "mid": 19588,
+      "high": 35542
      },
      "visibility_discount": 1.0,
      "source": "level L4 band, benchmark_v8 levels",
@@ -3239,8 +3442,8 @@
      "level": "L4",
      "net": {
       "low": 13517,
-      "mid": 19587,
-      "high": 35541
+      "mid": 19588,
+      "high": 35542
      },
      "visibility_discount": 1.0,
      "source": "level L4 band, benchmark_v8 levels",
@@ -3277,8 +3480,8 @@
      "level": "L4",
      "net": {
       "low": 13517,
-      "mid": 19587,
-      "high": 35541
+      "mid": 19588,
+      "high": 35542
      },
      "visibility_discount": 1.0,
      "source": "level L4 band, benchmark_v8 levels",
@@ -3315,8 +3518,8 @@
      "level": "L4",
      "net": {
       "low": 13517,
-      "mid": 19587,
-      "high": 35541
+      "mid": 19588,
+      "high": 35542
      },
      "visibility_discount": 1.0,
      "source": "level L4 band, benchmark_v8 levels",
@@ -3353,8 +3556,8 @@
      "level": "L4",
      "net": {
       "low": 13517,
-      "mid": 19587,
-      "high": 35541
+      "mid": 19588,
+      "high": 35542
      },
      "visibility_discount": 1.0,
      "source": "level L4 band, benchmark_v8 levels",
@@ -3391,8 +3594,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -3406,7 +3609,7 @@
     "market_observed": {
      "present": true,
      "net_low": 15718,
-     "net_high": 49893,
+     "net_high": 49331,
      "postings": 2,
      "source": "employer-stated postings, 20 December 2026 search",
      "date": "2026-12-20",
@@ -3416,8 +3619,8 @@
        "low": 55000,
        "high": 65000,
        "basis": "monthly_gross",
-       "net_low": 42393,
-       "net_high": 49893,
+       "net_low": 42060,
+       "net_high": 49331,
        "source": "neojeen.com",
        "date": "2026-11"
       },
@@ -3442,9 +3645,9 @@
      "row_id": "JM-0134-basic",
      "locator": "sheet 'JM General Market Report 2024' row 143",
      "net": {
-      "floor": 43227,
-      "central": 62007,
-      "ceiling": 104087
+      "floor": 42472,
+      "central": 60315,
+      "ceiling": 100731
      },
      "gross": {
       "floor": 55550,
@@ -3474,8 +3677,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -3502,9 +3705,9 @@
      "row_id": "JM-0159-basic",
      "locator": "sheet 'JM General Market Report 2024' row 168",
      "net": {
-      "floor": 94362,
-      "central": 94362,
-      "ceiling": 94362
+      "floor": 91330,
+      "central": 91330,
+      "ceiling": 91330
      },
      "gross": {
       "floor": 123729,
@@ -3534,8 +3737,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -3562,9 +3765,9 @@
      "row_id": "JM-0159-basic",
      "locator": "sheet 'JM General Market Report 2024' row 168",
      "net": {
-      "floor": 94362,
-      "central": 94362,
-      "ceiling": 94362
+      "floor": 91330,
+      "central": 91330,
+      "ceiling": 91330
      },
      "gross": {
       "floor": 123729,
@@ -3594,8 +3797,8 @@
      "level": "L5",
      "net": {
       "low": 17986,
-      "mid": 23740,
-      "high": 44904
+      "mid": 23741,
+      "high": 44398
      },
      "visibility_discount": 0.9,
      "source": "level L5 band, benchmark_v8 levels",
@@ -3655,8 +3858,8 @@
      "level": "L5",
      "net": {
       "low": 17986,
-      "mid": 23740,
-      "high": 44904
+      "mid": 23741,
+      "high": 44398
      },
      "visibility_discount": 0.9,
      "source": "level L5 band, benchmark_v8 levels",
@@ -3693,8 +3896,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -3731,8 +3934,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -3769,8 +3972,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -3807,8 +4010,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -3845,8 +4048,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -3883,8 +4086,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -3921,8 +4124,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -3959,8 +4162,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -3997,8 +4200,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -4035,8 +4238,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -4073,8 +4276,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -4111,8 +4314,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -4149,8 +4352,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -4187,8 +4390,8 @@
      "level": "L5",
      "net": {
       "low": 19985,
-      "mid": 26378,
-      "high": 49893
+      "mid": 26379,
+      "high": 49331
      },
      "visibility_discount": 1.0,
      "source": "level L5 band, benchmark_v8 levels",
@@ -4224,9 +4427,9 @@
      "present": true,
      "level": "L6",
      "net": {
-      "low": 31346,
-      "mid": 41373,
-      "high": 78256
+      "low": 31037,
+      "mid": 40967,
+      "high": 76612
      },
      "visibility_discount": 1.0,
      "source": "level L6 band, benchmark_v8 levels",
@@ -4262,9 +4465,9 @@
      "present": true,
      "level": "L6",
      "net": {
-      "low": 31346,
-      "mid": 41373,
-      "high": 78256
+      "low": 31037,
+      "mid": 40967,
+      "high": 76612
      },
      "visibility_discount": 1.0,
      "source": "level L6 band, benchmark_v8 levels",
@@ -4300,9 +4503,9 @@
      "present": true,
      "level": "L6",
      "net": {
-      "low": 31346,
-      "mid": 41373,
-      "high": 78256
+      "low": 31037,
+      "mid": 40967,
+      "high": 76612
      },
      "visibility_discount": 1.0,
      "source": "level L6 band, benchmark_v8 levels",
@@ -4315,8 +4518,8 @@
     },
     "market_observed": {
      "present": true,
-     "net_low": 105231,
-     "net_high": 119731,
+     "net_low": 103127,
+     "net_high": 117627,
      "postings": 1,
      "source": "employer-stated postings, 20 December 2026 search",
      "date": "2026-12-20",
@@ -4326,8 +4529,8 @@
        "low": 140000,
        "high": 160000,
        "basis": "monthly_gross",
-       "net_low": 105231,
-       "net_high": 119731,
+       "net_low": 103127,
+       "net_high": 117627,
        "source": "linkedin.com",
        "date": "2026-12-06"
       }
@@ -4352,9 +4555,9 @@
      "present": true,
      "level": "L6",
      "net": {
-      "low": 31346,
-      "mid": 41373,
-      "high": 78256
+      "low": 31037,
+      "mid": 40967,
+      "high": 76612
      },
      "visibility_discount": 1.0,
      "source": "level L6 band, benchmark_v8 levels",
@@ -4390,9 +4593,9 @@
      "present": true,
      "level": "L6",
      "net": {
-      "low": 31346,
-      "mid": 41373,
-      "high": 78256
+      "low": 31037,
+      "mid": 40967,
+      "high": 76612
      },
      "visibility_discount": 1.0,
      "source": "level L6 band, benchmark_v8 levels",
@@ -4428,9 +4631,9 @@
      "present": true,
      "level": "L6",
      "net": {
-      "low": 31346,
-      "mid": 41373,
-      "high": 78256
+      "low": 31037,
+      "mid": 40967,
+      "high": 76612
      },
      "visibility_discount": 1.0,
      "source": "level L6 band, benchmark_v8 levels",
@@ -4466,9 +4669,9 @@
      "present": true,
      "level": "L6",
      "net": {
-      "low": 31346,
-      "mid": 41373,
-      "high": 78256
+      "low": 31037,
+      "mid": 40967,
+      "high": 76612
      },
      "visibility_discount": 1.0,
      "source": "level L6 band, benchmark_v8 levels",
@@ -4504,9 +4707,9 @@
      "present": true,
      "level": "L6",
      "net": {
-      "low": 31346,
-      "mid": 41373,
-      "high": 78256
+      "low": 31037,
+      "mid": 40967,
+      "high": 76612
      },
      "visibility_discount": 1.0,
      "source": "level L6 band, benchmark_v8 levels",
@@ -4542,9 +4745,9 @@
      "present": true,
      "level": "L6",
      "net": {
-      "low": 31346,
-      "mid": 41373,
-      "high": 78256
+      "low": 31037,
+      "mid": 40967,
+      "high": 76612
      },
      "visibility_discount": 1.0,
      "source": "level L6 band, benchmark_v8 levels",
@@ -4580,9 +4783,9 @@
      "present": true,
      "level": "L6",
      "net": {
-      "low": 31346,
-      "mid": 41373,
-      "high": 78256
+      "low": 31037,
+      "mid": 40967,
+      "high": 76612
      },
      "visibility_discount": 1.0,
      "source": "level L6 band, benchmark_v8 levels",
@@ -4618,9 +4821,9 @@
      "present": true,
      "level": "L7",
      "net": {
-      "low": 53643,
-      "mid": 64893,
-      "high": 112481
+      "low": 53081,
+      "mid": 63622,
+      "high": 110377
      },
      "visibility_discount": 1.0,
      "source": "level L7 band, benchmark_v8 levels",
@@ -4633,8 +4836,8 @@
     },
     "market_observed": {
      "present": true,
-     "net_low": 119731,
-     "net_high": 163231,
+     "net_low": 117627,
+     "net_high": 161127,
      "postings": 1,
      "source": "employer-stated postings, 20 December 2026 search",
      "date": "2026-12-20",
@@ -4644,8 +4847,8 @@
        "low": 160000,
        "high": 220000,
        "basis": "monthly_gross",
-       "net_low": 119731,
-       "net_high": 163231,
+       "net_low": 117627,
+       "net_high": 161127,
        "source": "linkedin.com (HR Transformation Director)",
        "date": "2026-12-15"
       }
@@ -4661,9 +4864,9 @@
      "row_id": "JM-0130-basic",
      "locator": "sheet 'JM General Market Report 2024' row 139",
      "net": {
-      "floor": 152951,
-      "central": 188448,
-      "ceiling": 245036
+      "floor": 149472,
+      "central": 184968,
+      "ceiling": 241555
      },
      "gross": {
       "floor": 203924,
@@ -4692,9 +4895,9 @@
      "present": true,
      "level": "L7",
      "net": {
-      "low": 53643,
-      "mid": 64893,
-      "high": 112481
+      "low": 53081,
+      "mid": 63622,
+      "high": 110377
      },
      "visibility_discount": 1.0,
      "source": "level L7 band, benchmark_v8 levels",
@@ -4730,9 +4933,9 @@
      "present": true,
      "level": "L7",
      "net": {
-      "low": 53643,
-      "mid": 64893,
-      "high": 112481
+      "low": 53081,
+      "mid": 63622,
+      "high": 110377
      },
      "visibility_discount": 1.0,
      "source": "level L7 band, benchmark_v8 levels",
@@ -4768,9 +4971,9 @@
      "present": true,
      "level": "L7",
      "net": {
-      "low": 53643,
-      "mid": 64893,
-      "high": 112481
+      "low": 53081,
+      "mid": 63622,
+      "high": 110377
      },
      "visibility_discount": 1.0,
      "source": "level L7 band, benchmark_v8 levels",
@@ -4783,8 +4986,8 @@
     },
     "market_observed": {
      "present": true,
-     "net_low": 105231,
-     "net_high": 141481,
+     "net_low": 103127,
+     "net_high": 139377,
      "postings": 1,
      "source": "employer-stated postings, 20 December 2026 search",
      "date": "2026-12-20",
@@ -4794,8 +4997,8 @@
        "low": 140000,
        "high": 190000,
        "basis": "monthly_gross",
-       "net_low": 105231,
-       "net_high": 141481,
+       "net_low": 103127,
+       "net_high": 139377,
        "source": "linkedin.com",
        "date": "2026-12-15"
       }
@@ -4820,9 +5023,9 @@
      "present": true,
      "level": "L7",
      "net": {
-      "low": 53643,
-      "mid": 64893,
-      "high": 112481
+      "low": 53081,
+      "mid": 63622,
+      "high": 110377
      },
      "visibility_discount": 1.0,
      "source": "level L7 band, benchmark_v8 levels",
@@ -4858,9 +5061,9 @@
      "present": true,
      "level": "L7",
      "net": {
-      "low": 53643,
-      "mid": 64893,
-      "high": 112481
+      "low": 53081,
+      "mid": 63622,
+      "high": 110377
      },
      "visibility_discount": 1.0,
      "source": "level L7 band, benchmark_v8 levels",
@@ -4873,8 +5076,8 @@
     },
     "market_observed": {
      "present": true,
-     "net_low": 83481,
-     "net_high": 148731,
+     "net_low": 81377,
+     "net_high": 146627,
      "postings": 1,
      "source": "employer-stated postings, 20 December 2026 search",
      "date": "2026-12-20",
@@ -4884,8 +5087,8 @@
        "low": 110000,
        "high": 200000,
        "basis": "monthly_gross",
-       "net_low": 83481,
-       "net_high": 148731,
+       "net_low": 81377,
+       "net_high": 146627,
        "source": "linkedin.com",
        "date": "2026-11-26"
       }
@@ -4910,9 +5113,9 @@
      "present": true,
      "level": "L7",
      "net": {
-      "low": 53643,
-      "mid": 64893,
-      "high": 112481
+      "low": 53081,
+      "mid": 63622,
+      "high": 110377
      },
      "visibility_discount": 1.0,
      "source": "level L7 band, benchmark_v8 levels",
@@ -4975,23 +5178,23 @@
    "postings_surfaced": 45,
    "postings_with_employer_stated_figure": 4,
    "observed_net_low": 15718,
-   "observed_net_high": 49893,
+   "observed_net_high": 49331,
    "derived_vs_observed": "derived band sits INSIDE observed postings",
    "search": "30 searches, 20 December 2026, employer-stated figures only"
   },
   "L6": {
    "postings_surfaced": 7,
    "postings_with_employer_stated_figure": 1,
-   "observed_net_low": 105231,
-   "observed_net_high": 119731,
+   "observed_net_low": 103127,
+   "observed_net_high": 117627,
    "derived_vs_observed": "derived band sits BELOW observed postings",
    "search": "30 searches, 20 December 2026, employer-stated figures only"
   },
   "L7": {
    "postings_surfaced": 10,
    "postings_with_employer_stated_figure": 3,
-   "observed_net_low": 83481,
-   "observed_net_high": 163231,
+   "observed_net_low": 81377,
+   "observed_net_high": 161127,
    "derived_vs_observed": "derived band sits BELOW observed postings",
    "search": "30 searches, 20 December 2026, employer-stated figures only"
   }
