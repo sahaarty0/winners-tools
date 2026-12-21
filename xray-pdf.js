@@ -536,7 +536,7 @@
     var skipped = sources.length - dated.length;
     dated.forEach(function (s) {
       pack.add(sourceRow(++n, s.title || s.domain || 'Public source',
-        [s.domain, clean(s.sourceType || 'public source')].filter(Boolean).join(' · '), s.url, s.date));
+        [s.domain, clean(/^\s*unknown\s*$/i.test(String(s.sourceType || '')) ? 'public source' : (s.sourceType || 'public source'))].filter(Boolean).join(' · '), s.url, s.date));
     });
     if (skipped > 0) pack.add(el('p', 'xp-note', skipped + (skipped === 1 ? ' further collected source is' : ' further collected sources are') + ' not listed because it carries no publication date from 2025 onward.'));
 
