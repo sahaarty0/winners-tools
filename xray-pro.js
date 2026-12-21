@@ -1646,6 +1646,15 @@
     if (f) f.style.display = 'none'; else e.style.display = 'none';
   }
 
+  /* Employee feedback, benefits evidence and research notes are not part of the report. The cards are hidden and the
+     original render code keeps filling them, so nothing else on the page changes. */
+  function dropCards() {
+    ['feedbackCard', 'benefitsList', 'methodologyNotes'].forEach(function (id) {
+      var n = document.getElementById(id), c = n && (n.closest ? n.closest('article') : null);
+      if (c) { c.style.display = 'none'; c.setAttribute('data-xp-dropped', '1'); }
+    });
+  }
+
   /* The primary run's error box keeps the server's message and gains a Retry button. */
   function watchPrimaryError() {
     var box = document.getElementById('errorBox');
@@ -1713,6 +1722,7 @@
     loadMarket();
     loadBench();
     dropExperience();
+    dropCards();
     rolesUI();
     watchPrimaryError();
     window.XRayPro = { pdfOpts: pdfOpts, state: STATE, runRoles: runRolesForTest, enhance: enhance, summary: summaryText, exportPdf: exportPdf, bxPlan: bxPlan, bxView: bxView, bxSegs: bxSegs, bxRange: bxRange, bxMarketLine: bxMarketLine, bxRefLine: bxRefLine, roles: roleList, normalize: normalize, pending: pendingCount, tabs: withTabs };

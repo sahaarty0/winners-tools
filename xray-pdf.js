@@ -441,7 +441,6 @@
     facts.appendChild(fact('Generated', niceDate(new Date())));
     facts.appendChild(fact('Prepared by', BRAND));
     var fb = XM.stateOf('feedback', { status: feedback.status, independent: feedback.independent_sources || 0 });
-    facts.appendChild(fact('Employee feedback', fb));
     facts.appendChild(fact('Report id', reportId));
     main.appendChild(facts);
 
@@ -612,7 +611,7 @@
     var name = company.canonical_name || (result.request && result.request.company) || 'Company';
     pdf.setProperties({
       title: 'Company X-Ray — ' + name,
-      subject: 'Salary & employee-feedback intelligence',
+      subject: 'Salary and company intelligence',
       author: BRAND,
       creator: 'Company X-Ray',
       keywords: 'salary benchmark, public evidence, ' + name
