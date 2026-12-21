@@ -400,3 +400,13 @@ The salary block now has three tabs: **Benchmark** (unchanged, from `benchmark_v
 ## PDF: Outlook 2027 and Market sources
 
 `xray-pdf.js` now adds a section after the per-role benchmark pages when `xray-market.js` is loaded: Outlook 2027 per role (benchmark now beside the modelled outlook, net and gross), how the outlook was built, Market sources per role (cross-checks, none enters a band), and Pay movement sources. Contents numbering moves to 07 in that case. Without market data the PDF is exactly as before. Two methodology lines were added. No percent sign appears in the new text. Figures are read from `xray-market.js`, nothing is computed in the PDF code.
+
+## Benchmark file reader (branch xray-v81, not merged)
+
+- `benchmark_v8_1.json` is served as a static file and read by `xray-bench.js`. No title or role name is written in the code. Swap the file and the titles, levels, market references and the insurance block change with it. The reader accepts any `release` or `version` string.
+- A title in the file is shown as it is. A title not in the file goes to an AI mapper (`mapBenchmarkTitle`, source in `tools/TitleMap.gs`); when the mapper is missing or fails, a local nearest-title match is used. Either way the result carries the label "مطابقة تقديرية", the requested title, the nearest title, the level and one line of reason. Nothing at all in the file gives one plain line, "مفيش داتا كافية".
+- The seven anchored roles keep the live cells (gross and net, Outlook, Market sources). The file's own market references and the insurance and tax block sit beside them.
+- The word Unknown is not printed. A company that cannot be classified shows both segments as numbers and one line saying so.
+- The insurance and tax block is information only. No cost-to-company figure is computed or printed.
+- `xray-ui.js` carries the six parked interface fixes. Print, Copy summary and Export PDF come from this layer, so the copy of those buttons in `xray-ui.js` stays off when the layer is present.
+- Backend: `tools/TitleMap.gs` is written and tested against a mock. It is NOT deployed: `Proxy.gs` has to name it and a new Apps Script version has to be published.

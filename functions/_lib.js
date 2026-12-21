@@ -23,7 +23,7 @@ const LAYERS = {
   '/api/xray': {css:'/xray-pro.css', js:'/xray-pro.js'}
 };
 
-export async function serveUi(env, urlVar, apiPath, request, ctx){
+export async function serveUi(env, urlVar, apiPath, request, ctx, extraScripts){
   const cache = caches.default;
   const key = new Request(new URL(request.url).origin + '/__ui' + apiPath);
   let hit = await cache.match(key);
@@ -35,8 +35,9 @@ export async function serveUi(env, urlVar, apiPath, request, ctx){
   if(!m) return new Response('Tool temporarily unavailable', {status:502});
   const html = JSON.parse(decodeJs(m[1])).userHtml || '';
   const layer = LAYERS[apiPath];
-  let out = html.replace(/<head[^>]*>/i, (h)=>h+shim(apiPath, !!layer));
-  if(out===html) out = shim(apiPath, !!layer)+html;
+  const extra = (extraScripts||[]).map((src)=>'<script defer src="'+src+'"></script>').join('');
+  let out = html.replace(/<head[^>]*>/i, (h)=>h+shim(apiPath, !!layer)+extra);
+  if(out===html) out = shim(apiPath, !!layer)+extra+html;
   if(layer){
     const css = '<link rel="stylesheet" href="'+layer.css+'">';
     const js = '<script src="'+layer.js+'" defer></script>';

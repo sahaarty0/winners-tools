@@ -252,11 +252,14 @@
       var labels = { size: 'Size', ownership: 'Ownership', sector: 'Sector', location: 'Location' };
       return names.map(function (k) {
         var a = ch && ch[k];
+        var v = a && a.value && a.value !== 'null' ? String(a.value).replace(/_/g, ' ') : '';
+        var st = a && a.status ? String(a.status) : '';
+        var known = !!v && !/^\s*unknown\s*$/i.test(v) && !/^\s*unknown\s*$/i.test(st);
         return {
-          key: k, label: labels[k],
-          value: a && a.value && a.value !== 'null' ? String(a.value).replace(/_/g, ' ') : 'UNKNOWN',
-          status: a && a.status ? a.status : 'UNKNOWN',
-          evidence: a && a.evidence ? a.evidence : 'none found',
+          key: k, label: labels[k], known: known,
+          value: known ? v : 'Not classified',
+          status: known && st ? st : 'Not classified',
+          evidence: a && a.evidence && known ? a.evidence : 'none found',
           date: a && a.found_on ? (function (v) { var d = new Date(v); return isNaN(d.getTime()) ? String(v) : d.toISOString().slice(0, 10); })(a.found_on) : ''
         };
       });
@@ -283,6 +286,7 @@
       } else { row.segment = '—'; row.range = 'No figure'; row.state = 'Insufficient'; row.match = 'No match'; row.byseg = []; }
       row.mentions = passedMentions(rep.salary).length;
       row.sources = (rep.sources || []).length;
+      if (typeof window.XRayBenchRow === 'function') { var hooked = window.XRayBenchRow(role, b, row); if (hooked) row = hooked; }
       return row;
     }
 
@@ -416,10 +420,232 @@
     return box;
   }
 
+
+  /* ------------------------------------------------------------------ */
+  /* Benchmark file reader: any title, any level, read from the file.     */
+  /* Exact title -> shown. Not in the file -> nearest title or level,     */
+  /* labelled as an approximate match. Nothing at all -> one plain line.  */
+  /* ------------------------------------------------------------------ */
+  STATE.xb = STATE.xb || {};
+  STATE.xbAsk = STATE.xbAsk || {};
+  function bxX() { return window.XRayBench && window.XRayBench.loaded() ? window.XRayBench : null; }
+  function bxRoleOf(m) {
+    return (STATE.roles && STATE.roles[0]) || (STATE.result && STATE.result.request && STATE.result.request.jobTitle) || '';
+  }
+  function bxMapper(args, ok, fail) {
+    if (!(window.google && google.script && google.script.run)) return fail();
+    google.script.run.withSuccessHandler(function (r) { ok(r && r.result ? r.result : r); }).withFailureHandler(fail).mapBenchmarkTitle(args);
+  }
+  function bxRerender() {
+    if (!STATE.result) return;
+    try { salaryTakeover(model(STATE.result)); renderComparison(); } catch (e) { /* the page stays as it was */ }
+  }
+  function bxView(role) {
+    var X = bxX();
+    if (!X) return null;
+    var key = X.norm(role);
+    if (STATE.xb[key]) return STATE.xb[key];
+    var v = X.resolveNow(role);
+    STATE.xb[key] = v;
+    if (v.state === 'approx' && !STATE.xbAsk[key]) {
+      STATE.xbAsk[key] = 1;
+      X.upgrade(role, bxMapper).then(function (nv) {
+        if (nv && nv.by === 'ai') { STATE.xb[key] = nv; bxRerender(); }
+      });
+    }
+    return v;
+  }
+  function bxPick(b) {
+    var sh = b && b.view && b.view.selection && b.view.selection.show;
+    if (sh && sh.length === 1) return sh[0];
+    var ch = STATE.result ? XM.characterisation(STATE.result.company || {})[0] : null;
+    if (ch && ch.known) {
+      if (/large|multinational|enterprise/i.test(ch.value)) return 'large_multi';
+      if (/sme|small|medium|local/i.test(ch.value)) return 'sme_local';
+    }
+    return null;
+  }
+  function bxPlan(role, b) {
+    var X = bxX();
+    if (!X || !role) return { mode: 'old', view: null };
+    var v = bxView(role), pick = bxPick(b);
+    var oldTitle = b && b.available && b.match && b.match.matched_title ? X.norm(b.match.matched_title) : '';
+    if (v.state === 'exact' && oldTitle && X.norm(v.title) === oldTitle) return { mode: 'old', view: v, pick: pick };
+    if (v.state === 'none') return b && b.available ? { mode: 'old', view: v, pick: pick } : { mode: 'nodata', view: v, pick: pick };
+    return { mode: 'xb', view: v, pick: pick };
+  }
+  function bxRange(n) { return n ? XM.fmt(n.low) + ' – ' + XM.fmt(n.high) : ''; }
+  function bxCap(w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; }
+  function bxSegs(v, pick) {
+    var X = window.XRayBench, order = X.SEGS.map(function (x) { return x[0]; });
+    if (pick) order = [pick].concat(order.filter(function (k) { return k !== pick; }));
+    return order.filter(function (k) { return v.seg && v.seg[k]; });
+  }
+  function bxCell(v, k, headline) {
+    var c = v.seg[k];
+    var box = el('div', 'xp-cell');
+    var top = el('div', 'xp-cell-top');
+    top.appendChild(el('span', 'xp-cell-label', c.label));
+    top.appendChild(el('span', 'xp-tag', bxCap(v.levelStatus)));
+    box.appendChild(top);
+    box.appendChild(el('div', 'xp-fig', bxRange(c.net) + ' EGP / month net'));
+    if (c.net.mid != null) box.appendChild(el('div', 'xp-cell-sub', 'Central ' + XM.fmt(c.net.mid)));
+    if (k === 'large_multi' && v.ref && v.ref.exception) box.appendChild(el('div', 'xp-cell-sub xp-exc', v.ref.exception));
+    return box;
+  }
+  function bxLine(cls, text) { return el('div', cls || 'xp-cell-sub', text); }
+  function bxInfo() {
+    var X = bxX(), i = X && X.info();
+    if (!i || (!i.insurance && !i.tax)) return null;
+    var box = el('div', 'xp-info');
+    box.appendChild(el('div', 'xp-cell-label', 'Insurance and tax · ' + i.year));
+    var fm = XM.fmt;
+    if (i.insurance) {
+      var s = i.insurance;
+      box.appendChild(bxLine('', 'Employee insurance share: ' + X.pct(s.employee) + ' of the insured wage'));
+      box.appendChild(bxLine('', 'Employer insurance share: ' + X.pct(s.employer) + ' of the insured wage'));
+      if (s.cap != null) box.appendChild(bxLine('', 'Insured wage cap: ' + fm(s.cap) + ' EGP / month'));
+      var d1 = el('details', 'xp-detail');
+      d1.appendChild(el('summary', '', 'Breakdown by risk'));
+      d1.appendChild(bxLine('', 'Employer: ' + s.employerParts.map(function (p) { return X.label(p[0]) + ' ' + X.pct(p[1]); }).join(' · ')));
+      d1.appendChild(bxLine('', 'Employee: ' + s.employeeParts.map(function (p) { return X.label(p[0]) + ' ' + X.pct(p[1]); }).join(' · ')));
+      box.appendChild(d1);
+    }
+    if (i.tax && i.tax.brackets.length) {
+      var d2 = el('details', 'xp-detail');
+      d2.appendChild(el('summary', '', 'Income tax brackets (annual taxable income, EGP)'));
+      i.tax.brackets.forEach(function (b) {
+        d2.appendChild(bxLine('', (b.to == null ? 'Above ' + fm(b.from) : fm(b.from) + ' – ' + fm(b.to)) + ' : ' + X.pct(b.rate)));
+      });
+      if (i.tax.exemption != null) d2.appendChild(bxLine('', 'Personal exemption: ' + fm(i.tax.exemption) + ' EGP / year'));
+      box.appendChild(d2);
+    }
+    var links = el('div', 'xp-cell-sub');
+    links.appendChild(document.createTextNode('Sources: '));
+    var seen = {};
+    ((i.insurance ? i.insurance.sources : []).concat(i.tax ? i.tax.sources : [])).forEach(function (u, n) {
+      if (seen[u.url]) return; seen[u.url] = 1;
+      if (n) links.appendChild(document.createTextNode(' · '));
+      links.appendChild(linkNode(u.url, u.host));
+    });
+    if (i.retrieved) links.appendChild(document.createTextNode(' · retrieved ' + i.retrieved));
+    box.appendChild(links);
+    box.appendChild(bxLine('xp-cell-sub', 'Information only. It is not a cost-to-company figure.'));
+    return box;
+  }
+  function bxMarketLine(v) {
+    if (v.market) {
+      if (v.market.present) {
+        return 'Employer-stated postings: ' + bxRange(v.market) + ' net · ' + v.market.postings + (v.market.postings === 1 ? ' posting' : ' postings') + (v.market.date ? ' · ' + v.market.date : '');
+      }
+      return 'Employer-stated postings: ' + v.market.text;
+    }
+    if (v.levelMarket) {
+      return 'Postings seen at this level: ' + bxRange(v.levelMarket) + ' net · ' + v.levelMarket.postings + (v.levelMarket.postings === 1 ? ' posting' : ' postings');
+    }
+    return '';
+  }
+  function bxRefLine(v) {
+    if (!v.ref) return '';
+    if (!v.ref.present) return 'Large-employer reference: ' + v.ref.text;
+    return 'Large-employer reference: ' + bxRange(v.ref.net) + ' net' + (v.ref.net && v.ref.net.mid != null ? ' · central ' + XM.fmt(v.ref.net.mid) : '') + (v.ref.median ? ' (median only)' : '');
+  }
+  /* what sits beside the numbers: market reference, published reference, visibility discount */
+  function bxBeside(wrap, v) {
+    var ml = bxMarketLine(v);
+    if (ml) wrap.appendChild(bxLine('xp-cell-sub', ml));
+    var rl = bxRefLine(v);
+    if (rl) {
+      var rn = bxLine('xp-cell-sub', rl);
+      wrap.appendChild(rn);
+      if (v.ref && v.ref.exception) wrap.appendChild(bxLine('xp-cell-sub xp-exc', v.ref.exception));
+    }
+    if (v.discount && v.discount < 1) wrap.appendChild(bxLine('xp-notice', 'Visibility discount ' + v.discount + ' applied. The band shown is already reduced.'));
+  }
+  function bxExtras(wrap, v, b, keep) {
+    var X = bxX();
+    if (!X || !v || !keep) return wrap;
+    var side = el('div', 'xp-bx-side');
+    var ml = bxMarketLine(v);
+    if (ml) side.appendChild(bxLine('xp-cell-sub', ml));
+    if (v.discount && v.discount < 1) side.appendChild(bxLine('xp-notice', 'Visibility discount ' + v.discount + ' applied. The band shown is already reduced.'));
+    if (side.children.length) wrap.appendChild(side);
+    var info = bxInfo();
+    if (info) wrap.appendChild(info);
+    return wrap;
+  }
+  function bxNode(v, pick) {
+    var X = window.XRayBench;
+    var wrap = el('div', 'xp-bench xp-bx');
+    var head = el('div', 'xp-cell-top');
+    head.appendChild(el('span', 'xp-cell-label', 'Level ' + X.levelText(v)));
+    if (v.state === 'approx') head.appendChild(el('span', 'xp-approx xp-rtl', X.APPROX));
+    wrap.appendChild(head);
+    if (v.state === 'exact') {
+      wrap.appendChild(bxLine('xp-cell-sub', 'Title: ' + v.title + (v.family ? ' · ' + v.family : '')));
+    } else {
+      wrap.appendChild(bxLine('xp-cell-sub', 'Requested: ' + v.requested));
+      if (v.title) wrap.appendChild(bxLine('xp-cell-sub', 'Nearest title in the file: ' + v.title));
+      if (v.reason) { var rs = bxLine('xp-cell-sub', v.reason); rs.setAttribute('dir', 'auto'); wrap.appendChild(rs); }
+    }
+    if (!pick) wrap.appendChild(el('div', 'xp-cell-sub xp-rtl', X.NOT_CLASSIFIED));
+    var segs = bxSegs(v, pick);
+    segs.forEach(function (k, i) {
+      if (pick && i > 0) return;
+      wrap.appendChild(bxCell(v, k));
+    });
+    if (pick && segs.length > 1) {
+      var od = el('details', 'xp-detail');
+      od.appendChild(el('summary', '', 'Other segment (not selected for this employer)'));
+      od.appendChild(bxCell(v, segs[1]));
+      wrap.appendChild(od);
+    }
+    bxBeside(wrap, v);
+    wrap.appendChild(el('div', 'xp-under', 'Estimated for the job title in a company segment. It is not what this employer pays.'));
+    var info = bxInfo();
+    if (info) wrap.appendChild(info);
+    return wrap;
+  }
+  function bxNoData(v) {
+    var wrap = el('div', 'xp-bench xp-bx');
+    wrap.appendChild(el('div', 'xp-cell-none xp-rtl', window.XRayBench.NO_DATA));
+    return wrap;
+  }
+  function bxSummary(v, pick) {
+    var X = window.XRayBench, out = [];
+    out.push('Level ' + X.levelText(v) + (v.state === 'approx' ? ' · ' + X.APPROX : ''));
+    out.push(v.state === 'exact' ? 'Title: ' + v.title : 'Requested: ' + v.requested + (v.title ? ' · nearest title: ' + v.title : ''));
+    if (!pick) out.push(X.NOT_CLASSIFIED);
+    bxSegs(v, pick).forEach(function (k) { out.push(v.seg[k].label + ': ' + bxRange(v.seg[k].net) + ' EGP / month net'); });
+    var ml = bxMarketLine(v); if (ml) out.push(ml);
+    var rl = bxRefLine(v); if (rl) out.push(rl);
+    if (v.ref && v.ref.exception) out.push(v.ref.exception);
+    return out;
+  }
+  window.XRayBenchRow = function (role, b, row) {
+    var plan = bxPlan(role, b), X = bxX();
+    if (!X || plan.mode === 'old' || !plan.view) return null;
+    if (plan.mode === 'nodata') { row.segment = '—'; row.range = X.NO_DATA; row.state = 'Insufficient'; row.match = X.NO_DATA; row.byseg = []; return row; }
+    var v = plan.view, segs = bxSegs(v, plan.pick);
+    row.segment = segs.map(function (k) { return v.seg[k].label; }).join('\n');
+    row.range = segs.map(function (k) { return bxRange(v.seg[k].net) + ' net'; }).join('\n');
+    row.state = bxCap(v.levelStatus);
+    row.match = (v.title || ('Level ' + v.levelCode)) + (v.state === 'approx' ? '\n' + X.APPROX : '');
+    row.byseg = segs.map(function (k) { return v.seg[k].label + ': ' + bxRange(v.seg[k].net) + ' net'; });
+    return row;
+  };
+  function loadBench() {
+    loadScript('/xray-bench.js').then(function () { return window.XRayBench.load(); })
+      .then(function (ok) { if (ok) bxRerender(); }).catch(function () { /* the old view stays */ });
+  }
+
   function benchmarkBlock(m) {
     var b = XM.benchmark(m.salary);
+    var plan = bxPlan(bxRoleOf(m), b);
+    if (plan.mode === 'xb') return bxNode(plan.view, plan.pick);
+    if (plan.mode === 'nodata') return bxNoData(plan.view);
     var wrap = el('div', 'xp-bench');
-    if (!b.available) { wrap.appendChild(el('div', 'xp-cell-none', b.message)); return wrap; }
+    if (!b.available) { wrap.insertBefore(el('div', 'xp-cell-none', b.message), wrap.firstChild); return wrap; }
     if (b.notice) wrap.appendChild(el('div', 'xp-notice', b.notice));
     if (b.substitution) wrap.appendChild(el('div', 'xp-notice', b.substitution + '. Shown for reference; it is not this employer\'s pay.'));
     b.cells.forEach(function (c) { wrap.appendChild(cellNode(b, c)); });
@@ -443,7 +669,7 @@
       : b.under));
     if (b.disagreement) wrap.appendChild(el('div', 'xp-notice xp-warn', b.disagreement));
     wrap.appendChild(el('div', 'xp-match', XM.matchLine(b.match)));
-    return wrap;
+    return bxExtras(wrap, plan.view, b, true);
   }
 
   /* ------------------------------------------------------------------ */
@@ -706,8 +932,9 @@
     head.appendChild(el('span', 'xp-cell-label', 'Identity · ' + idStateText(m.company.identity_status)));
     head.appendChild(stateChip(idState));
     box.appendChild(head);
-    var chs = XM.characterisation(m.company);
+    var chs = XM.characterisation(m.company).filter(function (a) { return a.known; });
     var grid = el('div', 'xp-char-grid');
+    if (!chs.length) box.appendChild(el('div', 'xp-cell-sub xp-rtl', 'الشركة غير مصنفة'));
     chs.forEach(function (a) {
       var c = el('div', 'xp-char-item');
       var t = el('div', 'xp-cell-top');
@@ -782,10 +1009,10 @@
     }
     var idWord = XM.stateOf('identity', { status: m.company.identity_status, sources: m.companyEvidence });
     row('Company identity', idWord, 'Identity: ' + idStateText(m.company.identity_status) + '. ' + noConfirm(m.company.notes || 'Identity was not verified against a company-owned source.'), m.companyEvidence);
-    var chs = XM.characterisation(m.company);
-    var known = chs.filter(function (a) { return a.status !== 'UNKNOWN'; }).length;
+    var chs = XM.characterisation(m.company).filter(function (a) { return a.known; });
+    var known = chs.length;
     row('Company characterisation', known ? (known >= 2 ? 'Estimated' : 'Single source') : 'Insufficient',
-      chs.map(function (a) { return a.label + ': ' + a.value + ' (' + a.status + ')'; }).join(' · '));
+      known ? chs.map(function (a) { return a.label + ': ' + a.value + ' (' + a.status + ')'; }).join(' · ') : 'الشركة غير مصنفة');
     var b = XM.benchmark(m.salary);
     if (b.available) b.cells.forEach(function (c) {
       row('Benchmark · ' + c.segLabel, c.present ? c.state : 'Insufficient',
@@ -860,7 +1087,7 @@
       .then(function (name) { toast('PDF ready: ' + name); })
       .catch(function (e) {
         console.error('[xray-pro] pdf', e);
-        toast('PDF export failed: ' + (e && e.message ? e.message : 'unknown error'), true);
+        toast('PDF export failed: ' + (e && e.message ? e.message : 'an error occurred'), true);
       })
       .then(function () {
         if (btn) { btn.disabled = false; btn.textContent = 'Export PDF'; }
@@ -873,11 +1100,16 @@
     var L = [];
     L.push('Company X-Ray — ' + (m.company.canonical_name || q.company || ''));
     L.push('Role: ' + (q.jobTitle || '—') + ' · ' + [q.city, q.country].filter(Boolean).join(', '));
-    XM.characterisation(m.company).forEach(function (a) {
+    XM.characterisation(m.company).filter(function (a) { return a.known; }).forEach(function (a) {
       L.push(a.label + ': ' + a.value + ' (' + a.status + ') · ' + a.evidence);
     });
     var b = XM.benchmark(m.salary);
-    if (b.available) {
+    var plan = bxPlan(bxRoleOf(m), b);
+    if (plan.mode === 'xb') {
+      bxSummary(plan.view, plan.pick).forEach(function (t) { L.push(t); });
+    } else if (plan.mode === 'nodata') {
+      L.push(plan.view.text);
+    } else if (b.available) {
       b.cells.forEach(function (c) {
         L.push(b.label + ' · ' + c.segLabel + ': ' + (c.present ? (c.medianOnly ? XM.fmt(c.central) + ' (median only)' : XM.rangeStr(c.net) + ' net') + ' EGP / month · ' + (c.shown || '') + ' · ' + c.state : c.note));
       });
@@ -1359,6 +1591,10 @@
       var v = t.nodeValue;
       if (!v || !v.trim()) continue;
       if (XM.containsBanned(v)) { t.nodeValue = v.replace(/most\s*probable\s*offer|probable\s*offer/ig, 'Estimated range'); }
+      if (/\bunknown\b/i.test(v)) {
+        t.nodeValue = v.replace(/\bunknown(?=\s+and\s+older)/ig, 'Undated').replace(/\bunknown\b/ig, v.length < 80 ? 'Not classified' : 'not known');
+        v = t.nodeValue;
+      }
       if (/confirm/i.test(v)) { t.nodeValue = v.replace(/confirmed\s+company\s+salary/ig, 'Company-disclosed salary').replace(/a\s+confirmed\s+offer/ig, 'an offer').replace(/\bconfirmed\b/ig, 'verified'); v = t.nodeValue; }
       if (v.length < 60 && /\d{1,3}\s*%/.test(v) && (/confidence|score|match|low|moderate|high/i.test(v) || /^\s*\d{1,3}\s*%\s*$/.test(v))) drop.push(t);
     }
@@ -1470,10 +1706,11 @@
       window.runResearch = wrappedRun;
     }
     loadMarket();
+    loadBench();
     dropExperience();
     rolesUI();
     watchPrimaryError();
-    window.XRayPro = { pdfOpts: pdfOpts, state: STATE, runRoles: runRolesForTest, enhance: enhance, summary: summaryText, exportPdf: exportPdf, roles: roleList, normalize: normalize, pending: pendingCount, tabs: withTabs };
+    window.XRayPro = { pdfOpts: pdfOpts, state: STATE, runRoles: runRolesForTest, enhance: enhance, summary: summaryText, exportPdf: exportPdf, bxPlan: bxPlan, bxView: bxView, bxSegs: bxSegs, bxRange: bxRange, bxMarketLine: bxMarketLine, bxRefLine: bxRefLine, roles: roleList, normalize: normalize, pending: pendingCount, tabs: withTabs };
   }
 
   if (document.readyState === 'loading') {

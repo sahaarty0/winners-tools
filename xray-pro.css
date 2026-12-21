@@ -278,3 +278,10 @@ table.xp-t.xp-wide th{font-size:8px;letter-spacing:.4px;white-space:normal}
 table.xp-t.xp-wide td:first-child,table.xp-t.xp-wide th:first-child{width:15%;font-weight:700;color:#15213d}
 table.xp-t.xp-wide td{white-space:normal;word-break:break-word}
 .xp-note{font-size:9.5px;line-height:1.6;color:#6b7487;margin:6px 0 10px}
+
+/* benchmark file reader: Arabic lines run right to left, kept apart from the English lines */
+.xp-rtl{direction:rtl;text-align:right;unicode-bidi:plaintext}
+.xp-approx{display:inline-block;padding:2px 9px;border-radius:999px;background:#fff4d6;color:#7a5a00;font-size:11px;font-weight:700;border:1px solid #e6c766}
+.xp-exc{color:#7a5a00;font-weight:700}
+.xp-info{margin-top:14px;padding:12px 14px;border:1px solid #dfe5ee;border-radius:10px;background:#f8fafc}
+.xp-bx-side{margin-top:6px}

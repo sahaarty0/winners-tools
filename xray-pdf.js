@@ -209,7 +209,84 @@
   }
 
   /* page 2: numbers, one column per source */
+
+  /* Benchmark file reader (xray-bench.js): any title or level in the file, exact or nearest. */
+  function BX() { return window.XRayBench && window.XRayBench.loaded() ? window.XRayBench : null; }
+  function planFor(role, b) {
+    var P = window.XRayPro;
+    return BX() && P && P.bxPlan ? P.bxPlan(role, b) : { mode: 'old', view: null };
+  }
+  function rtl(text) { return el('span', 'xp-rtl', text); }
+  function bxUnits(role, plan) {
+    var X = BX(), P = window.XRayPro, v = plan.view, units = [];
+    var head = el('div', 'xp-sec');
+    head.appendChild(secTitle(role + (v.title && v.title !== role ? ' · nearest title: ' + v.title : '')));
+    if (v.state === 'approx') {
+      var ap = el('p', 'xp-note'); ap.appendChild(rtl(X.APPROX)); head.appendChild(ap);
+      if (v.reason) { var rs = el('p', 'xp-note', v.reason); rs.setAttribute('dir', 'auto'); head.appendChild(rs); }
+    }
+    if (!plan.pick) { var nc = el('p', 'xp-note'); nc.appendChild(rtl(X.NOT_CLASSIFIED)); head.appendChild(nc); }
+    var segs = P.bxSegs(v, plan.pick);
+    var rows = segs.map(function (k) {
+      var n = v.seg[k].net;
+      return [v.seg[k].label, XM.fmt(n.low), XM.fmt(n.mid), XM.fmt(n.high), X.levelText(v)];
+    });
+    var t = table(['EGP per month, net', 'Low', 'Central', 'High', 'Level'], rows);
+    t.className += ' xp-wide';
+    head.appendChild(t);
+    var refs = [];
+    var ml = P.bxMarketLine(v); if (ml) refs.push(ml);
+    var rl = P.bxRefLine(v); if (rl) refs.push(rl);
+    refs.forEach(function (x) { head.appendChild(el('p', 'xp-note', x)); });
+    if (v.ref && v.ref.exception) head.appendChild(el('p', 'xp-note', v.ref.exception));
+    if (v.discount && v.discount < 1) head.appendChild(el('p', 'xp-note', 'Visibility discount ' + v.discount + ' applied. The band shown is already reduced.'));
+    head.appendChild(el('p', 'xp-note', 'Net is monthly take-home after employee insurance and income tax. Estimated for the job title in a company segment; it is not what this employer pays.'));
+    units.push(head);
+    return units;
+  }
   function numbersUnits(salary, role) {
+    var b = XM.benchmark(salary), X = BX(), plan = planFor(role, b);
+    if (plan.mode === 'nodata') {
+      var h = el('div', 'xp-sec');
+      h.appendChild(secTitle(role));
+      var p = el('p', 'xp-lead'); p.appendChild(rtl(X.NO_DATA)); h.appendChild(p);
+      return [h];
+    }
+    if (plan.mode === 'xb') return bxUnits(role, plan);
+    var units = numbersUnitsOld(salary, role);
+    if (plan.mode === 'old' && plan.view && X && units.length) {
+      var P = window.XRayPro, lines = [];
+      var ml = P.bxMarketLine(plan.view); if (ml) lines.push(ml);
+      if (plan.view.discount && plan.view.discount < 1) lines.push('Visibility discount ' + plan.view.discount + ' applied. The band shown is already reduced.');
+      lines.forEach(function (x) { units[0].appendChild(el('p', 'xp-note', x)); });
+    }
+    return units;
+  }
+  /* insurance and tax, information only; no cost-to-company figure */
+  function infoUnit() {
+    var X = BX(), i = X && X.info();
+    if (!i || (!i.insurance && !i.tax)) return null;
+    var box = el('div', 'xp-sec');
+    box.appendChild(secTitle('Insurance and tax · ' + i.year));
+    var rows = [];
+    if (i.insurance) {
+      rows.push(['Employee insurance share', X.pct(i.insurance.employee) + ' of the insured wage']);
+      rows.push(['Employer insurance share', X.pct(i.insurance.employer) + ' of the insured wage']);
+      if (i.insurance.cap != null) rows.push(['Insured wage cap', XM.fmt(i.insurance.cap) + ' EGP / month']);
+      rows.push(['Employer by risk', i.insurance.employerParts.map(function (p) { return X.label(p[0]) + ' ' + X.pct(p[1]); }).join(' · ')]);
+      rows.push(['Employee by risk', i.insurance.employeeParts.map(function (p) { return X.label(p[0]) + ' ' + X.pct(p[1]); }).join(' · ')]);
+    }
+    if (i.tax) {
+      i.tax.brackets.forEach(function (b, k) {
+        rows.push([k === 0 ? 'Income tax brackets, annual taxable income (EGP)' : '', (b.to == null ? 'Above ' + XM.fmt(b.from) : XM.fmt(b.from) + ' – ' + XM.fmt(b.to)) + ' : ' + X.pct(b.rate)]);
+      });
+      if (i.tax.exemption != null) rows.push(['Personal exemption', XM.fmt(i.tax.exemption) + ' EGP / year']);
+    }
+    box.appendChild(table(['Item', 'Detail'], rows));
+    box.appendChild(el('p', 'xp-note', 'Information only. It is not a cost-to-company figure.' + (i.retrieved ? ' Retrieved ' + i.retrieved + '.' : '')));
+    return box;
+  }
+  function numbersUnitsOld(salary, role) {
     var units = [], mk = mkData();
     var b = XM.benchmark(salary);
     var head = el('div', 'xp-sec');
@@ -291,7 +368,7 @@
     var t = String(u).replace(/^https?:\/\/(www\.)?/, '');
     return t.length > 78 ? t.slice(0, 77).replace(/%[0-9A-Fa-f]?$/, '') + '…' : t;
   }
-  function sourceRow(n, title, prefix, url, date) {
+  function sourceRow(n, title, prefix, url, date, shown) {
     var row = el('div', 'xp-srcrow');
     row.appendChild(el('div', 'n', String(n).padStart(2, '0')));
     var t = el('div', 't');
@@ -299,7 +376,7 @@
     if (prefix || url) {
       var me = el('div', 'me');
       if (prefix) me.appendChild(document.createTextNode(prefix + (url ? ' · ' : '')));
-      if (url) { var a = el('a', 'xp-link', shortUrl(url)); a.href = url; me.appendChild(a); }
+      if (url) { var a = el('a', 'xp-link', shown || shortUrl(url)); a.href = url; me.appendChild(a); }
       t.appendChild(me);
     }
     row.appendChild(t);
@@ -320,10 +397,15 @@
     var roleNames = perRole.map(function (r) { return r.role || (r.report && r.report.request && r.report.request.jobTitle) || 'Role'; });
     var where = [req.city, req.country].filter(Boolean).join(', ');
     var matchedTitles = [];
-    perRole.forEach(function (r) {
+    var approxNote = false;
+    perRole.forEach(function (r, idx) {
       if (!r || !r.report) return;
       var bb = XM.benchmark(r.report.salary || {});
-      if (bb.available && bb.match && bb.match.matched_title && matchedTitles.indexOf(bb.match.matched_title) < 0) matchedTitles.push(bb.match.matched_title);
+      var pl = planFor(roleNames[idx], bb), nm = null;
+      if (pl.mode === 'xb') { nm = pl.view.title || ('Level ' + pl.view.levelCode); if (pl.view.state === 'approx') approxNote = true; }
+      else if (pl.mode === 'nodata') nm = BX().NO_DATA;
+      else if (bb.available && bb.match && bb.match.matched_title) nm = bb.match.matched_title;
+      if (nm && matchedTitles.indexOf(nm) < 0) matchedTitles.push(nm);
     });
 
     if (!stage) { stage = el('div', 'xp-doc'); stage.id = 'xp-doc-stage'; }
@@ -350,6 +432,7 @@
     }
     facts.appendChild(fact(roleNames.length > 1 ? 'Job titles' : 'Job title', roleNames.join(' · ')));
     facts.appendChild(fact('Benchmark title used', matchedTitles.join(' · ') || 'No matching title in the benchmark'));
+    if (approxNote) { var mf = fact('Match', BX().APPROX); mf.lastChild.className += ' xp-rtl'; facts.appendChild(mf); }
     facts.appendChild(fact('Company', companyName));
     facts.appendChild(fact('Location', where));
     facts.appendChild(fact('Generated', niceDate(new Date())));
@@ -359,13 +442,13 @@
     facts.appendChild(fact('Report id', reportId));
     main.appendChild(facts);
 
-    var chRows = XM.characterisation(company).map(function (c) {
+    var chRows = XM.characterisation(company).filter(function (c) { return c.known; }).map(function (c) {
       var ev = c.evidence || '';
       if (tooOld(ev)) ev = 'Public source excerpt';
       return [c.label, c.value, c.status, ev + (c.date && !tooOld(c.date) ? ' · ' + c.date : '')];
     });
-    /* a table of UNKNOWN rows says nothing, so it is left out */
-    var anyKnown = chRows.some(function (r) { return !/^unknown$/i.test(String(r[1])) || !/^unknown$/i.test(String(r[2])); });
+    /* a table with no known row says nothing, so it is left out */
+    var anyKnown = chRows.length > 0;
     if (anyKnown) {
       var chead = el('div', 'xp-cover-sub', 'Company characterisation');
       chead.style.marginTop = '20px';
@@ -395,6 +478,8 @@
       if (!r || !r.report) return;
       numbersUnits(r.report.salary || {}, roleNames[idx]).forEach(function (u, i) { pack.add(u, i === 0); });
     });
+    var iu = infoUnit();
+    if (iu) pack.add(iu);
     if (opts && opts.pending > 0) pack.add(el('p', 'xp-note', opts.pending + ' additional role(s) were still running when this PDF was created and are not included.'));
 
     /* ---------- page 3: sources ---------- */
@@ -436,6 +521,14 @@
       });
     }
 
+    var inf = BX() && BX().info();
+    if (inf) {
+      var seenU = {};
+      ((inf.insurance ? inf.insurance.sources : []).concat(inf.tax ? inf.tax.sources : [])).forEach(function (u) {
+        if (seenU[u.url]) return; seenU[u.url] = 1;
+        pack.add(sourceRow(++n, 'Insurance and tax', 'Rates, wage cap and brackets · ' + inf.year, u.url, '', u.host));
+      });
+    }
     var dated = sources.filter(function (s) { return dateOk(s.date) && !tooOld([s.title, s.url].join(' ')); });
     var skipped = sources.length - dated.length;
     dated.forEach(function (s) {
