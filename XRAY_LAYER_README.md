@@ -414,5 +414,11 @@ The salary block now has three tabs: **Benchmark** (unchanged, from `benchmark_v
 ## v8.2 (one base)
 
 - `benchmark_v8_2.json` replaces v8.1. Every net figure (7 roles, 7 levels, 99 titles, market postings) is the gross taken through one table: Article 8 of Law 91/2005 as replaced by Law 7 of 2024, six columns chosen by annual taxable income after the 20,000 exemption, annual base rounded down to 10. `tools/bench_lib.py` holds that function and `tools/build_v82.py` rebuilds the file from v8.1.
-- Net on the 2026 insurance cap (16,700) is stated in `conversion_table.computed_on`. The scheduled 2027 cap (19,300) is in `social_insurance.cap_schedule` and is shown beside the numbers. Switching the basis to 2027 is a decision, not a default.
+- Net on the 2027 insurance cap (19,300) is stated in `conversion_table.computed_on`. The 2026 cap (16,700) stays only as a dated comparison in `social_insurance.cap_schedule` and is shown beside the numbers. Switching the basis to 2027 is a decision, not a default.
 - Method change from v8.1: large and multinational 2026 net was 2024 net times 1.3689; it is now 2026 gross converted by the table. The survey publishes gross only.
+
+### v8.2 follow-up (2027 basis, headcount)
+- Insurance basis is 2027 for every net cell: employee 11.5 percent, insured wage cap 19,300 a month (labelled official, with the circular date and the reporting links). The 2026 cap (16,700) appears only as a dated comparison. Switch back in one line: `EMP` in `tools/bench_lib.py`, then rebuild.
+- Backend benchmark v1.0.4 carries the same recomputed nets (Apps Script Version 27).
+- Company size: the backend reads a stated headcount from the company's own site first and from LinkedIn only as the fallback. The report and the PDF show the number and its source. The large-company line is 250 employees (parameter `XR_HC_LARGE_AT_` in `Headcount.gs`). With no number the company stays unclassified and both segments are shown.
+- The "Confidence: N percent" fragment is removed from the salary-context card.

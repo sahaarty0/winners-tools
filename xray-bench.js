@@ -202,22 +202,26 @@
 
   /* Insurance and tax, information only. Nothing here is added up into a cost to the company. */
   function host(u) { return String(u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0]; }
-  function capNext(si) {
-    var c = (si.cap_schedule || []).filter(function (x) { return num(x.year) > num(si.computed_on_cap_year); })[0];
-    return c ? { year: num(c.year), cap: num(c.insurable_wage_cap_monthly), status: clean(c.status || '') } : null;
+  function capSched(si) {
+    var cur = num(si.computed_on_cap_year), list = si.cap_schedule || [];
+    var now = list.filter(function (x) { return num(x.year) === cur; })[0], prev = list.filter(function (x) { return num(x.year) < cur; })[0];
+    return {
+      now: now ? { status: clean(now.status || ''), basis: clean(now.basis || ''), note: clean(now.source_note || ''), sources: (now.sources || []).map(function (u) { return { url: u, host: host(u) }; }) } : null,
+      prev: prev ? { year: num(prev.year), cap: num(prev.insurable_wage_cap_monthly) } : null
+    };
   }
   function info() {
     var ct = D && D.conversion_table;
     if (!ct) return null;
     var si = ct.social_insurance || null;
-    var out = { year: '2026', retrieved: monthName(si && si.retrieved) || '', insurance: null, tax: null };
+    var out = { year: String((si && num(si.computed_on_cap_year)) || 2026), retrieved: monthName(si && si.retrieved) || '', insurance: null, tax: null };
     if (si) {
       out.insurance = {
         employer: num(si.employer_rate), employee: num(si.employee_rate), cap: num(si.insurable_wage_cap_monthly),
-        capYear: num(si.computed_on_cap_year), capNext: capNext(si),
+        capYear: num(si.computed_on_cap_year), capInfo: capSched(si),
         employerParts: Object.keys(si.employer_breakdown || {}).map(function (k) { return [k, num(si.employer_breakdown[k])]; }),
         employeeParts: Object.keys(si.employee_breakdown || {}).map(function (k) { return [k, num(si.employee_breakdown[k])]; }),
-        sources: (si.sources || []).map(function (u) { return { url: u, host: host(u) }; }),
+        sources: (si.sources || []).concat(((capSched(si).now || {}).sources || []).map(function (x) { return x.url; })).map(function (u) { return { url: u, host: host(u) }; }),
         note: clean(si.display_note || '')
       };
     }

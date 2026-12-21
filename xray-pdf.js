@@ -272,8 +272,9 @@
     if (i.insurance) {
       rows.push(['Employee insurance share', X.pct(i.insurance.employee) + ' of the insured wage']);
       rows.push(['Employer insurance share', X.pct(i.insurance.employer) + ' of the insured wage']);
-      if (i.insurance.cap != null) rows.push(['Insured wage cap' + (i.insurance.capYear ? ' (' + i.insurance.capYear + ', used for the figures)' : ''), XM.fmt(i.insurance.cap) + ' EGP / month']);
-      if (i.insurance.capNext) rows.push(['Insured wage cap from 1 January ' + i.insurance.capNext.year, XM.fmt(i.insurance.capNext.cap) + ' EGP / month, scheduled']);
+      if (i.insurance.cap != null) rows.push(['Insured wage cap' + (i.insurance.capYear ? ' (' + i.insurance.capYear + ', used for the figures)' : ''), XM.fmt(i.insurance.cap) + ' EGP / month' + (i.insurance.capInfo && i.insurance.capInfo.now && i.insurance.capInfo.now.status ? ' · ' + i.insurance.capInfo.now.status.charAt(0).toUpperCase() + i.insurance.capInfo.now.status.slice(1) : '')]);
+      if (i.insurance.capInfo && i.insurance.capInfo.now && i.insurance.capInfo.now.basis) rows.push(['Insured wage cap basis', i.insurance.capInfo.now.basis + '.' + (i.insurance.capInfo.now.note ? ' ' + i.insurance.capInfo.now.note : '')]);
+      if (i.insurance.capInfo && i.insurance.capInfo.prev) rows.push(['Insured wage cap, comparison', i.insurance.capInfo.prev.year + ': ' + XM.fmt(i.insurance.capInfo.prev.cap) + ' EGP / month']);
       rows.push(['Employer by risk', i.insurance.employerParts.map(function (p) { return X.label(p[0]) + ' ' + X.pct(p[1]); }).join(' · ')]);
       rows.push(['Employee by risk', i.insurance.employeeParts.map(function (p) { return X.label(p[0]) + ' ' + X.pct(p[1]); }).join(' · ')]);
     }

@@ -1,0 +1,5008 @@
+{
+ "document": "Egypt HR Salary Benchmark - two segments",
+ "version": "1.1.1",
+ "generated": "2026-12-20",
+ "currency": "EGP",
+ "basis": "monthly net (primary); monthly gross printed beside every cell",
+ "label": "ad-based where the segment is SME and local; modelled estimate where the segment is large and multinational",
+ "segments": {
+  "large_multi": "JOBMASTER 2024 survey row for the role, carried to 2026 at 1.17 twice (conservative chain, locked by his decision)",
+  "sme_local": "verified employer-stated ad band, December 2026 (v0.6.1 evidence set)"
+ },
+ "rules": {
+  "wage_floor": "published floor of every cell is the higher of the wage floor for the period of use and the data floor. Planning floor 8,500 gross (7,240 net) from 1 Jan 2027; 7,000 gross (6,107 net) in force today.",
+  "ordering": "enforced inside each segment; never across segments",
+  "level_label": "every survey cell names its grade and its respondent count",
+  "chain_note": "a 2025 or 2026 JOBMASTER edition would collapse the chain to one step or none; the factor would then be 1.17 or 1.00"
+ },
+ "statutory_floor": {
+  "minimum_in_force_today": {
+   "gross_monthly": 7000,
+   "net_monthly": 6107,
+   "in_force_since": "March 2025 (previous National Wages Council decision)"
+  },
+  "planning_floor": {
+   "gross_monthly": 8500,
+   "net_monthly": 7240,
+   "effective_from": "2027-01-01",
+   "status": "not yet in force on the publication date; applied as the planning floor because the benchmark is for use from 1 Jan 2027"
+  },
+  "part_time_minimum": {
+   "net_per_hour": 34,
+   "applies_to": "temporary and part-time workers",
+   "note": "an hourly rate, never converted into a monthly band here"
+  },
+  "rule": "published floor of every band = max(the floor applicable to the period of use, the data floor), then raised if needed to clear the band beneath it",
+  "treatment": "8,500 is described throughout as the floor from 1 January 2027, not as the current statutory floor. 7,000 is the figure in force today. No ad's stated pay is rewritten: every posting is recorded exactly as published, and the exclusion rule removes a posting from a band without altering the record.",
+  "sources": [
+   {
+    "claim": "Private-sector monthly minimum wage raised to EGP 8,500 effective 1 January 2027, replacing EGP 7,000; minimum hourly wage for temporary and part-time workers set at EGP 34 net per hour",
+    "publisher": "EgyptToday",
+    "published": "2026-11-16",
+    "url": "https://www.egypttoday.com/Article/1/150631/Egypt-raises-private-sector-minimum-wage-to-8-500-EGP"
+   },
+   {
+    "claim": "21% rise to EGP 8.5k from 1 January 2027; replaces the EGP 7k minimum; minimum hourly wage EGP 34 net for temporary/part-time",
+    "publisher": "EnterpriseAM Egypt",
+    "published": "2026-11-16",
+    "url": "https://enterpriseam.com/egypt/issues/private-sector-minimum-wage-set-to-increase-by-21-on-new-years-day/"
+   }
+  ]
+ },
+ "conversion_table": {
+  "law": "Income Tax Law 91/2005 as amended by Law 7 of 2024",
+  "sources": [
+   "https://www.deloitte.com/middle-east/en/services/tax/perspectives/amendment-to-tax-brackets-and-annual-personal-exemption.html",
+   "https://ab-accountants.com/en/blog/salary-income-tax-brackets/"
+  ],
+  "brackets": [
+   {
+    "from": 0,
+    "to": 40000,
+    "rate": 0.0
+   },
+   {
+    "from": 40000,
+    "to": 55000,
+    "rate": 0.1
+   },
+   {
+    "from": 55000,
+    "to": 70000,
+    "rate": 0.15
+   },
+   {
+    "from": 70000,
+    "to": 200000,
+    "rate": 0.2
+   },
+   {
+    "from": 200000,
+    "to": 400000,
+    "rate": 0.225
+   },
+   {
+    "from": 400000,
+    "to": 1200000,
+    "rate": 0.25
+   },
+   {
+    "from": 1200000,
+    "to": null,
+    "rate": 0.275
+   }
+  ],
+  "personal_exemption_annual": 20000,
+  "employee_insurance_rate": 0.11,
+  "insurable_wage_cap_monthly": 16700,
+  "formula": "insurance = 11% x min(gross, 16,700); taxable_annual = (gross - insurance) x 12 - 20,000; tax = brackets; net = gross - insurance - tax/12",
+  "worked_examples": [
+   {
+    "gross": 7000,
+    "net": 6107
+   },
+   {
+    "gross": 8500,
+    "net": 7240
+   },
+   {
+    "gross": 10000,
+    "net": 8308
+   },
+   {
+    "gross": 20000,
+    "net": 15718
+   },
+   {
+    "gross": 30000,
+    "net": 23472
+   },
+   {
+    "gross": 50000,
+    "net": 38643
+   },
+   {
+    "gross": 100000,
+    "net": 76143
+   }
+  ],
+  "social_insurance": {
+   "law": "Social Insurance and Pensions Law 148/2019, executive regulations issued by Prime Minister decree 2437/2021",
+   "employer_rate": 0.1875,
+   "employee_rate": 0.11,
+   "total_rate": 0.2975,
+   "insurable_wage_cap_monthly": 16700,
+   "employer_breakdown": {
+    "old_age_disability_death": 0.12,
+    "end_of_service_bonus": 0.01,
+    "work_injury": 0.015,
+    "sickness": 0.0325,
+    "unemployment": 0.01
+   },
+   "employee_breakdown": {
+    "old_age_disability_death": 0.09,
+    "end_of_service_bonus": 0.01,
+    "sickness": 0.01
+   },
+   "sources": [
+    "https://eg.andersen.com/social-insurance-in-egypt/",
+    "https://www.oecd.org/en/publications/oecd-economic-surveys-egypt-2024_af900de2-en/full-report/component-9.html",
+    "https://www.taxathand.com/article/20369/Egypt/2021/Executive-regulations-governing-Social-Insurance-and-Pension-Law-issued/legal"
+   ],
+   "retrieved": "2026-12-21",
+   "display_note": "Information only, shown beside the salary. Employer share, employee share and income tax, each with its source and year. The tool must not compute cost-to-company from this and must not print a CTC figure."
+  },
+  "note": "Income tax brackets and employee insurance produce the net figures. The social_insurance block is reference information for display only."
+ },
+ "roles": [
+  {
+   "id": "hr_specialist",
+   "title": "HR Specialist",
+   "ladder": "HR general ladder 1/3",
+   "sme_local": {
+    "present": true,
+    "label": "verified employer-stated ads, December 2026",
+    "ads": 5,
+    "gross": {
+     "basis": "monthly_gross",
+     "floor": 8800,
+     "central": 13500,
+     "ceiling": 25000,
+     "verified_ads": 5
+    },
+    "net": {
+     "basis": "monthly_net",
+     "floor": 7453,
+     "central": 10800,
+     "ceiling": 19597
+    },
+    "evidence": "modelled estimate from 5 verified ad(s) - not a measured range",
+    "sources": [
+     "https://forasna.com/job/p/hr-specialist-%D9%85%D8%B3%D8%A6%D9%88%D9%84-%D9%85%D9%88%D8%A7%D8%B1%D8%AF-%D8%A8%D8%B4%D8%B1%D9%8A%D8%A9-%D9%85%D8%B5%D8%B1-%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%AF%D9%89-451290",
+     "https://forasna.com/job/p/%D9%85%D9%88%D8%B8%D9%81-%D9%85%D9%88%D8%A7%D8%B1%D8%AF-%D8%A8%D8%B4%D8%B1%D9%8A%D8%A9-hr-generalist-%D9%85%D8%B5%D8%B1-%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9-%D9%85%D8%AF%D9%8A%D9%86%D8%AA%D9%89-450504",
+     "https://forasna.com/job/p/hr-generalist-%D8%A7%D8%AE%D8%B5%D8%A7%D8%A6%D9%8A-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B1%D8%AF-%D8%A7%D9%84%D8%A8%D8%B4%D8%B1%D9%8A%D9%87-%D9%85%D8%B5%D8%B1-%D8%A7%D9%84%D8%B4%D8%B1%D9%82%D9%8A%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D8%B4%D8%B1-%D9%85%D9%86-%D8%B1%D9%85%D8%B6%D8%A7%D9%86-450750",
+     "https://forasna.com/job/p/%D8%A7%D8%AE%D8%B5%D8%A7%D8%A6%D9%8A-%D9%85%D9%88%D8%A7%D8%B1%D8%AF-%D8%A8%D8%B4%D8%B1%D9%8A%D8%A9-HR-Generalist-%D8%A7%D9%84%D8%B4%D9%8A%D8%AE-%D9%84%D9%84%D8%A5%D8%B7%D8%A7%D8%B1%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D8%A8%D8%B7%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA-%D9%85%D8%B5%D8%B1-%D8%A7%D9%84%D8%AC%D9%8A%D8%B2%D8%A9-450149",
+     "https://forasna.com/job/p/%D8%A7%D8%AE%D8%B5%D8%A7%D8%A6%D9%8A-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B1%D8%AF-%D8%A7%D9%84%D8%A8%D8%B4%D8%B1%D9%8A%D8%A9-HR-Generalist-%D9%81%D8%A7%D8%B1%D9%85%D8%A7%D8%B3%D9%8A%D9%86%D8%AA%D8%A7-%D9%86%D9%81%D8%B1%D8%AA%D8%A7%D8%B1%D9%8A-%D9%85%D8%B5%D8%B1-%D8%A7%D9%84%D8%AC%D9%8A%D8%B2%D8%A9-450080"
+    ]
+   },
+   "large_multi": {
+    "present": true,
+    "survey": "JOBMASTER Annual Salary & Benefits Survey - Egypt 2024",
+    "edition_year": 2024,
+    "measure": "annual basic salary",
+    "level_label": "Professional grade in the survey",
+    "sample": 33,
+    "row_id": "JM-0139-basic",
+    "locator": "sheet 'JM General Market Report 2024' row 148",
+    "base_2024": {
+     "gross": {
+      "floor": 12635,
+      "central": 17741,
+      "ceiling": 20608
+     },
+     "net": {
+      "floor": 10184,
+      "central": 13911,
+      "ceiling": 16193
+     }
+    },
+    "chain": "x1.17 (2025 proxy, Marsh 2026 actual) then x1.17 (Marsh actual 2026)",
+    "factor": 1.3689,
+    "band_2026": {
+     "gross": {
+      "floor": 17296,
+      "central": 24286,
+      "ceiling": 28210
+     },
+     "net": {
+      "floor": 13941,
+      "central": 19043,
+      "ceiling": 22167
+     }
+    },
+    "evidence": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
+    "percentiles_published": true,
+    "median_only_note": ""
+   }
+  },
+  {
+   "id": "ta_specialist",
+   "title": "Talent Acquisition Specialist",
+   "ladder": "TA ladder 1/2",
+   "sme_local": {
+    "present": true,
+    "label": "verified employer-stated ads, December 2026",
+    "ads": 2,
+    "gross": {
+     "basis": "monthly_gross",
+     "floor": 10000,
+     "central": 13000,
+     "ceiling": 15000,
+     "verified_ads": 2
+    },
+    "net": {
+     "basis": "monthly_net",
+     "floor": 8308,
+     "central": 10444,
+     "ceiling": 11868
+    },
+    "evidence": "modelled estimate from 2 verified ad(s) - not a measured range",
+    "sources": [
+     "https://forasna.com/job/p/%D9%85%D9%88%D8%A7%D8%B1%D8%AF-%D8%A8%D8%B4%D8%B1%D9%8A%D8%A9-hr-%D8%A7%D8%AE%D8%B5%D8%A7%D8%A6%D9%8A-%D8%AA%D9%88%D8%B8%D9%8A%D9%81-%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85-%D9%85%D8%B5%D8%B1-%D8%A7%D9%84%D8%AC%D9%8A%D8%B2%D8%A9-450685",
+     "https://forasna.com/job/p/%D8%A3%D8%AE%D8%B5%D8%A7%D8%A6%D9%8A-%D8%AA%D9%88%D8%B8%D9%8A%D9%81-Recruitment-Specialist-%D8%A8%D9%8A-%D8%AC%D9%8A-%D9%85%D8%B5%D8%B1-%D8%A7%D9%84%D8%AC%D9%8A%D8%B2%D8%A9-449540"
+    ]
+   },
+   "large_multi": {
+    "present": true,
+    "survey": "JOBMASTER Annual Salary & Benefits Survey - Egypt 2024",
+    "edition_year": 2024,
+    "measure": "annual basic salary",
+    "level_label": "Professional grade in the survey",
+    "sample": 17,
+    "row_id": "JM-0164-basic",
+    "locator": "sheet 'JM General Market Report 2024' row 173",
+    "base_2024": {
+     "gross": {
+      "floor": 13643,
+      "central": 14997,
+      "ceiling": 19729
+     },
+     "net": {
+      "floor": 10901,
+      "central": 11865,
+      "ceiling": 15501
+     }
+    },
+    "chain": "x1.17 (2025 proxy, Marsh 2026 actual) then x1.17 (Marsh actual 2026)",
+    "factor": 1.3689,
+    "band_2026": {
+     "gross": {
+      "floor": 18676,
+      "central": 20529,
+      "ceiling": 27007
+     },
+     "net": {
+      "floor": 14922,
+      "central": 16242,
+      "ceiling": 21219
+     }
+    },
+    "evidence": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
+    "percentiles_published": true,
+    "median_only_note": ""
+   }
+  },
+  {
+   "id": "hrbp",
+   "title": "HR Business Partner",
+   "ladder": "parallel track (business partnering), not a rung of either ladder",
+   "sme_local": {
+    "present": true,
+    "label": "verified employer-stated ads, December 2026",
+    "ads": 1,
+    "gross": {
+     "basis": "monthly_gross",
+     "floor": 30000,
+     "central": 37500,
+     "ceiling": 45000,
+     "verified_ads": 1
+    },
+    "net": {
+     "basis": "monthly_net",
+     "floor": 23472,
+     "central": 29268,
+     "ceiling": 34893
+    },
+    "evidence": "modelled estimate from 1 verified ad(s) - not a measured range",
+    "sources": [
+     "https://www.jobstore.com/eg/job/l33680109/people-business-partner-job"
+    ]
+   },
+   "large_multi": {
+    "present": false
+   }
+  },
+  {
+   "id": "hr_manager",
+   "title": "HR Manager",
+   "ladder": "HR general ladder 2/3",
+   "sme_local": {
+    "present": true,
+    "label": "verified employer-stated ads, December 2026",
+    "ads": 4,
+    "gross": {
+     "basis": "monthly_gross",
+     "floor": 25500,
+     "central": 33750,
+     "ceiling": 65000,
+     "verified_ads": 4
+    },
+    "net": {
+     "basis": "monthly_net",
+     "floor": 19985,
+     "central": 26378,
+     "ceiling": 49893
+    },
+    "evidence": "modelled estimate from 4 verified ad(s) - not a measured range",
+    "sources": [
+     "https://forasna.com/job/p/%D9%85%D8%AF%D9%8A%D8%B1-%D9%85%D9%88%D8%A7%D8%B1%D8%AF-%D8%A8%D8%B4%D8%B1%D9%8A%D8%A9-hr-manager-confidential-%D9%85%D8%B5%D8%B1-%D8%A7%D9%84%D8%AC%D9%8A%D8%B2%D8%A9-450689",
+     "https://neojeen.com/en/jobs/91532",
+     "https://neojeen.com/en/jobs/99002",
+     "https://neojeen.com/ar/jobs/103883"
+    ]
+   },
+   "large_multi": {
+    "present": true,
+    "survey": "JOBMASTER Annual Salary & Benefits Survey - Egypt 2024",
+    "edition_year": 2024,
+    "measure": "annual basic salary",
+    "level_label": "Manager grade, n=23 cut",
+    "sample": 23,
+    "row_id": "JM-0134-basic",
+    "locator": "sheet 'JM General Market Report 2024' row 143",
+    "base_2024": {
+     "gross": {
+      "floor": 40580,
+      "central": 58872,
+      "ceiling": 99858
+     },
+     "net": {
+      "floor": 31578,
+      "central": 45297,
+      "ceiling": 76037
+     }
+    },
+    "chain": "x1.17 (2025 proxy, Marsh 2026 actual) then x1.17 (Marsh actual 2026)",
+    "factor": 1.3689,
+    "band_2026": {
+     "gross": {
+      "floor": 55550,
+      "central": 80590,
+      "ceiling": 136696
+     },
+     "net": {
+      "floor": 43227,
+      "central": 62007,
+      "ceiling": 104087
+     }
+    },
+    "evidence": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
+    "percentiles_published": true,
+    "median_only_note": ""
+   }
+  },
+  {
+   "id": "ta_manager",
+   "title": "Talent Acquisition Manager",
+   "ladder": "TA ladder 2/2",
+   "sme_local": {
+    "present": true,
+    "label": "verified employer-stated ads, December 2026",
+    "ads": 0,
+    "gross": {
+     "basis": "monthly_gross",
+     "floor": 20000,
+     "central": 27500,
+     "ceiling": 35000,
+     "verified_ads": 0
+    },
+    "net": {
+     "basis": "monthly_net",
+     "floor": 15718,
+     "central": 21535,
+     "ceiling": 27347
+    },
+    "evidence": "modelled estimate from 0 verified ad(s) - not a measured range",
+    "sources": [
+     "https://neojeen.com/en/jobs/93993"
+    ]
+   },
+   "large_multi": {
+    "present": true,
+    "survey": "JOBMASTER Annual Salary & Benefits Survey - Egypt 2024",
+    "edition_year": 2024,
+    "measure": "annual basic salary",
+    "level_label": "Executive grade in the survey - above the manager level of the ad band",
+    "sample": 6,
+    "row_id": "JM-0159-basic",
+    "locator": "sheet 'JM General Market Report 2024' row 168",
+    "base_2024": {
+     "gross": {
+      "floor": 90386,
+      "central": 90386,
+      "ceiling": 90386
+     },
+     "net": {
+      "floor": 68933,
+      "central": 68933,
+      "ceiling": 68933
+     }
+    },
+    "chain": "x1.17 (2025 proxy, Marsh 2026 actual) then x1.17 (Marsh actual 2026)",
+    "factor": 1.3689,
+    "band_2026": {
+     "gross": {
+      "floor": 123729,
+      "central": 123729,
+      "ceiling": 123729
+     },
+     "net": {
+      "floor": 94362,
+      "central": 94362,
+      "ceiling": 94362
+     }
+    },
+    "evidence": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
+    "percentiles_published": false,
+    "median_only_note": "the survey publishes a median only for this cell (n=6); floor and ceiling are set equal to the median and the cell is labelled median only",
+    "cell_label": "Best Practices Exception",
+    "cell_label_note": "published as a normal number by his decision, and labelled Best Practices Exception because the survey row is an Executive-grade Recruitment Manager (n=6) rather than a manager-level one. It is an exception to the segment rule, not a statement that the rule changed."
+   }
+  },
+  {
+   "id": "hr_director",
+   "title": "HR Director",
+   "ladder": "HR general ladder 3/3",
+   "sme_local": {
+    "present": true,
+    "label": "verified employer-stated ads, December 2026",
+    "ads": 2,
+    "gross": {
+     "basis": "monthly_gross",
+     "floor": 70000,
+     "central": 85000,
+     "ceiling": 150000,
+     "verified_ads": 2
+    },
+    "net": {
+     "basis": "monthly_net",
+     "floor": 53643,
+     "central": 64893,
+     "ceiling": 112481
+    },
+    "evidence": "modelled estimate from 2 verified ad(s) - not a measured range",
+    "sources": [
+     "https://www.jobstore.com/eg/job/l32888380/hr-director-mega-real-estate-developer-job",
+     "https://www.gulftalent.com/egypt/jobs/hr-director-642298"
+    ]
+   },
+   "large_multi": {
+    "present": true,
+    "survey": "JOBMASTER Annual Salary & Benefits Survey - Egypt 2024",
+    "edition_year": 2024,
+    "measure": "annual basic salary",
+    "level_label": "Executive grade in the survey",
+    "sample": 29,
+    "row_id": "JM-0130-basic",
+    "locator": "sheet 'JM General Market Report 2024' row 139",
+    "base_2024": {
+     "gross": {
+      "floor": 148969,
+      "central": 184736,
+      "ceiling": 241753
+     },
+     "net": {
+      "floor": 111733,
+      "central": 137664,
+      "ceiling": 179002
+     }
+    },
+    "chain": "x1.17 (2025 proxy, Marsh 2026 actual) then x1.17 (Marsh actual 2026)",
+    "factor": 1.3689,
+    "band_2026": {
+     "gross": {
+      "floor": 203924,
+      "central": 252885,
+      "ceiling": 330936
+     },
+     "net": {
+      "floor": 152951,
+      "central": 188448,
+      "ceiling": 245036
+     }
+    },
+    "evidence": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
+    "percentiles_published": true,
+    "median_only_note": ""
+   }
+  },
+  {
+   "id": "recruitment_manager",
+   "title": "Recruitment Manager",
+   "ladder": "TA ladder, Executive grade",
+   "sme_local": {
+    "present": false,
+    "label": "no verified employer-stated ad found for this title - survey only"
+   },
+   "large_multi": {
+    "present": true,
+    "survey": "JOBMASTER Annual Salary & Benefits Survey - Egypt 2024",
+    "edition_year": 2024,
+    "measure": "annual basic salary",
+    "level_label": "Executive grade in the survey",
+    "sample": 6,
+    "row_id": "JM-0159-basic",
+    "locator": "sheet 'JM General Market Report 2024' row 168",
+    "base_2024": {
+     "gross": {
+      "floor": 90386,
+      "central": 90386,
+      "ceiling": 90386
+     },
+     "net": {
+      "floor": 68933,
+      "central": 68933,
+      "ceiling": 68933
+     }
+    },
+    "chain": "x1.17 (2025 proxy, Marsh 2026 actual) then x1.17 (Marsh actual 2026)",
+    "factor": 1.3689,
+    "band_2026": {
+     "gross": {
+      "floor": 123729,
+      "central": 123729,
+      "ceiling": 123729
+     },
+     "net": {
+      "floor": 94362,
+      "central": 94362,
+      "ceiling": 94362
+     }
+    },
+    "evidence": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
+    "percentiles_published": false,
+    "median_only_note": "the survey publishes a median only for this cell (n=6); floor and ceiling are set equal to the median and the cell is labelled median only",
+    "same_row_as": "ta_manager",
+    "same_row_note": "this is the same survey row the TA Manager large-employer cell points at; shown here in its own right because that is the role the row actually describes"
+   }
+  }
+ ],
+ "review_log": {
+  "pass1_floor_and_ordering": [
+   "Wage floor: every published figure in both segments sits above the 7,240 net planning floor (8,500 gross from 1 Jan 2027) and above the 6,107 net equivalent of the 7,000 in force today. Checked cell by cell across both segments.",
+   "Ordering inside the large and multinational segment holds: HR Specialist ceiling 22,167 < HR Manager floor 43,227; HR Manager ceiling 104,087 < HR Director floor 152,951; TA Specialist ceiling 21,219 < TA Manager floor 94,362.",
+   "Ordering inside the SME and local segment holds: HR Specialist ceiling 19,597 < HR Manager floor 19,985; HR Manager ceiling 49,893 < HR Director floor 53,643; TA Specialist ceiling 11,868 < TA Manager floor 15,718.",
+   "Ordering across segments is not applied and cannot be: the large-employer HR Manager ceiling sits level with the SME HR Director ceiling. Each segment is internally ordered; the two are separate populations."
+  ],
+  "pass2_arithmetic_and_basis": [
+   "Chain arithmetic: every 2026 survey figure is the 2024 figure x 1.3689 (1.17 twice), re-derived for all 6 roles and all three points. No CAPMAS proxy step is used anywhere.",
+   "Basis: the survey cells are annual gross basic divided by 12 and taken to net on the published table; the ad cells are employer-stated gross monthly taken to net on the same table. Every cell is net against net, and gross is printed beside it.",
+   "Vintage is printed on every cell: survey cells read '2024 survey, carried to 2026', ad cells read 'December 2026'."
+  ],
+  "pass3_provenance": [
+   "Provenance: all 6 survey cells carry a row id and a sheet locator in the observations file; all ad cells carry the URL that was opened, unchanged from v0.6.1 where they were confirmed 21 of 21.",
+   "The chain inputs are dated and sourced: Marsh's 17% actual for 2026 (Business Monthly, 13 Nov 2026). The CAPMAS step that was in the earlier draft is removed by his decision and appears nowhere in this file."
+  ]
+ },
+ "release": "v8.1",
+ "supersedes": "1.1.0",
+ "additive_only": true,
+ "additive_note": "every field present in v1.0.2 is retained unchanged, including every role, its figures, its evidence state and the Best Practices Exception label; the level ladder, the title map and the market observations are new keys alongside",
+ "levels": [
+  {
+   "id": "l1",
+   "code": "L1",
+   "name": "Assistant / Coordinator",
+   "defence": "Entry: executes defined HR transactions under supervision; no independent decisions.",
+   "status": "estimated",
+   "net": {
+    "sme_local": {
+     "floor": 7240,
+     "central": 8020,
+     "ceiling": 14552
+    },
+    "large_multi": {
+     "floor": 9406,
+     "central": 12848,
+     "ceiling": 14956
+    }
+   },
+   "gross": null,
+   "gross_note": "level bands are published net only; the approved file prints gross beside net per role, and conversion_table is carried unchanged for gross",
+   "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+   "basis": "Estimated: L2 band divided by 1.347 (the L2-to-L5 step factor); floor raised to the 7240 net planning floor from 1 Jan 2027. Estimated: L2 large band / 1.482.",
+   "anchor_role_id": null,
+   "derivation": {
+    "from": "L2",
+    "factor": 0.7426,
+    "rule": "L2 band divided by the L2-to-L5 step factor; floor raised to the 7,240 net planning floor from 1 Jan 2027"
+   },
+   "derivation_large_multi": 0.6747
+  },
+  {
+   "id": "l2",
+   "code": "L2",
+   "name": "Specialist",
+   "defence": "Owns one HR function end to end at operator level; the layer his suffix rule puts every -Specialist title in.",
+   "status": "sourced",
+   "net": {
+    "sme_local": {
+     "floor": 7453,
+     "central": 10800,
+     "ceiling": 19597
+    },
+    "large_multi": {
+     "floor": 13941,
+     "central": 19043,
+     "ceiling": 22167
+    }
+   },
+   "gross": null,
+   "gross_note": "level bands are published net only; the approved file prints gross beside net per role, and conversion_table is carried unchanged for gross",
+   "evidence_state": "verified employer-stated ads, December 2026",
+   "basis": "Sourced: HR Specialist anchor band (5 verified ads, Dec 2026). Sourced: HR Specialist survey row, 2024 carried to 2026.",
+   "anchor_role_id": "hr_specialist",
+   "derivation": {
+    "from": "anchor",
+    "anchor_role_id": "hr_specialist",
+    "rule": "anchor band copied unchanged from the approved role row"
+   },
+   "derivation_large_multi": null
+  },
+  {
+   "id": "l3",
+   "code": "L3",
+   "name": "Senior Specialist",
+   "defence": "Same function as L2, carries cases and coaches; no people management.",
+   "status": "estimated",
+   "net": {
+    "sme_local": {
+     "floor": 10037,
+     "central": 14544,
+     "ceiling": 26391
+    },
+    "large_multi": {
+     "floor": 20663,
+     "central": 28225,
+     "ceiling": 32856
+    }
+   },
+   "gross": null,
+   "gross_note": "level bands are published net only; the approved file prints gross beside net per role, and conversion_table is carried unchanged for gross",
+   "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+   "basis": "Estimated: L2 band x 1.347 (the L2-to-L5 step factor). Estimated: L2 large band x 1.482.",
+   "anchor_role_id": null,
+   "derivation": {
+    "from": "L2",
+    "factor": 1.3467,
+    "rule": "L2 band multiplied by the L2-to-L5 step factor"
+   },
+   "derivation_large_multi": 1.4822
+  },
+  {
+   "id": "l4",
+   "code": "L4",
+   "name": "Supervisor / Team Lead",
+   "defence": "First line of people management over a small team, or technical lead without budget.",
+   "status": "estimated",
+   "net": {
+    "sme_local": {
+     "floor": 13517,
+     "central": 19587,
+     "ceiling": 35541
+    },
+    "large_multi": {
+     "floor": 30627,
+     "central": 41835,
+     "ceiling": 48698
+    }
+   },
+   "gross": null,
+   "gross_note": "level bands are published net only; the approved file prints gross beside net per role, and conversion_table is carried unchanged for gross",
+   "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+   "basis": "Estimated: L2 band x 1.814 (two steps of the L2-to-L5 factor). Estimated: L2 large band x 2.197.",
+   "anchor_role_id": null,
+   "derivation": {
+    "from": "L2",
+    "factor": 1.8136,
+    "rule": "L2 band multiplied by two steps of the L2-to-L5 factor"
+   },
+   "derivation_large_multi": 2.1969
+  },
+  {
+   "id": "l5",
+   "code": "L5",
+   "name": "Manager",
+   "defence": "Owns the function or the HR operation for a site or company, with budget and headcount.",
+   "status": "sourced",
+   "net": {
+    "sme_local": {
+     "floor": 19985,
+     "central": 26378,
+     "ceiling": 49893
+    },
+    "large_multi": {
+     "floor": 43227,
+     "central": 62007,
+     "ceiling": 104087
+    }
+   },
+   "gross": null,
+   "gross_note": "level bands are published net only; the approved file prints gross beside net per role, and conversion_table is carried unchanged for gross",
+   "evidence_state": "verified employer-stated ads, December 2026",
+   "basis": "Sourced: HR Manager anchor band (4 verified ads, Dec 2026). Sourced: HR Manager survey row, 2024 carried to 2026.",
+   "anchor_role_id": "hr_manager",
+   "derivation": {
+    "from": "anchor",
+    "anchor_role_id": "hr_manager",
+    "rule": "anchor band copied unchanged from the approved role row"
+   },
+   "derivation_large_multi": null
+  },
+  {
+   "id": "l6",
+   "code": "L6",
+   "name": "Senior Manager / Head",
+   "defence": "Owns a multi-function or multi-country scope, or is the top HR role in a small company.",
+   "status": "estimated",
+   "net": {
+    "sme_local": {
+     "floor": 31346,
+     "central": 41373,
+     "ceiling": 78256
+    },
+    "large_multi": {
+     "floor": 75358,
+     "central": 108098,
+     "ceiling": 181456
+    }
+   },
+   "gross": null,
+   "gross_note": "level bands are published net only; the approved file prints gross beside net per role, and conversion_table is carried unchanged for gross",
+   "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+   "basis": "Estimated: L5 band x 1.568 (the L5-to-L7 step factor). Estimated: L5 large band x 1.743.",
+   "anchor_role_id": null,
+   "derivation": {
+    "from": "L5",
+    "factor": 1.5685,
+    "rule": "L5 band multiplied by the L5-to-L7 step factor"
+   },
+   "derivation_large_multi": 1.7433
+  },
+  {
+   "id": "l7",
+   "code": "L7",
+   "name": "Director / CHRO",
+   "defence": "Sets HR strategy at company or group level; accountable for the HR function to the board.",
+   "status": "sourced",
+   "net": {
+    "sme_local": {
+     "floor": 53643,
+     "central": 64893,
+     "ceiling": 112481
+    },
+    "large_multi": {
+     "floor": 152951,
+     "central": 188448,
+     "ceiling": 245036
+    }
+   },
+   "gross": null,
+   "gross_note": "level bands are published net only; the approved file prints gross beside net per role, and conversion_table is carried unchanged for gross",
+   "evidence_state": "verified employer-stated ads, December 2026",
+   "basis": "Sourced: HR Director anchor band (2 verified ads, Dec 2026). Sourced: HR Director survey row, 2024 carried to 2026.",
+   "anchor_role_id": "hr_director",
+   "derivation": {
+    "from": "anchor",
+    "anchor_role_id": "hr_director",
+    "rule": "anchor band copied unchanged from the approved role row"
+   },
+   "derivation_large_multi": null
+  }
+ ],
+ "title_count": 99,
+ "titles": [
+  {
+   "title": "HR Assistant",
+   "family": "HR Operations & Generalist",
+   "level": "L1",
+   "level_code": "L1",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L1",
+     "net": {
+      "low": 7240,
+      "mid": 8020,
+      "high": 14552
+     },
+     "visibility_discount": 1.0,
+     "source": "level L1 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HR Coordinator",
+   "family": "HR Operations & Generalist",
+   "level": "L1",
+   "level_code": "L1",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L1",
+     "net": {
+      "low": 7240,
+      "mid": 8020,
+      "high": 14552
+     },
+     "visibility_discount": 1.0,
+     "source": "level L1 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HR Administrator",
+   "family": "HR Operations & Generalist",
+   "level": "L1",
+   "level_code": "L1",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L1",
+     "net": {
+      "low": 7240,
+      "mid": 8020,
+      "high": 14552
+     },
+     "visibility_discount": 1.0,
+     "source": "level L1 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HR Operations Coordinator",
+   "family": "HR Operations & Generalist",
+   "level": "L1",
+   "level_code": "L1",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L1",
+     "net": {
+      "low": 7240,
+      "mid": 8020,
+      "high": 14552
+     },
+     "visibility_discount": 1.0,
+     "source": "level L1 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Recruitment Coordinator",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L1",
+   "level_code": "L1",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L1",
+     "net": {
+      "low": 7240,
+      "mid": 8020,
+      "high": 14552
+     },
+     "visibility_discount": 1.0,
+     "source": "level L1 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Recruitment Assistant",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L1",
+   "level_code": "L1",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L1",
+     "net": {
+      "low": 7240,
+      "mid": 8020,
+      "high": 14552
+     },
+     "visibility_discount": 1.0,
+     "source": "level L1 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Talent Acquisition Coordinator",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L1",
+   "level_code": "L1",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L1",
+     "net": {
+      "low": 7240,
+      "mid": 8020,
+      "high": 14552
+     },
+     "visibility_discount": 1.0,
+     "source": "level L1 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Personnel Assistant",
+   "family": "Personnel & Payroll",
+   "level": "L1",
+   "level_code": "L1",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L1",
+     "net": {
+      "low": 7240,
+      "mid": 8020,
+      "high": 14552
+     },
+     "visibility_discount": 1.0,
+     "source": "level L1 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "Also posted as Personnel Clerk / موظف شئون عاملين."
+  },
+  {
+   "title": "Payroll Assistant",
+   "family": "Personnel & Payroll",
+   "level": "L1",
+   "level_code": "L1",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L1",
+     "net": {
+      "low": 7240,
+      "mid": 8020,
+      "high": 14552
+     },
+     "visibility_discount": 1.0,
+     "source": "level L1 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Training Coordinator",
+   "family": "OD & L&D",
+   "level": "L1",
+   "level_code": "L1",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L1",
+     "net": {
+      "low": 7240,
+      "mid": 8020,
+      "high": 14552
+     },
+     "visibility_discount": 1.0,
+     "source": "level L1 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HRIS Coordinator",
+   "family": "HRIS & HR Analytics",
+   "level": "L1",
+   "level_code": "L1",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L1",
+     "net": {
+      "low": 7240,
+      "mid": 8020,
+      "high": 14552
+     },
+     "visibility_discount": 1.0,
+     "source": "level L1 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HR Specialist",
+   "family": "HR Operations & Generalist",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": true,
+     "net_low": 10444,
+     "net_high": 11868,
+     "postings": 2,
+     "source": "employer-stated postings, 20 December 2026 search",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated posting, December 2026 search",
+     "postings_detail": [
+      {
+       "low": 13000,
+       "high": 15000,
+       "basis": "monthly_gross",
+       "net_low": 10444,
+       "net_high": 11868,
+       "source": "neojeen.com",
+       "date": "2026-12-20"
+      },
+      {
+       "low": 14000,
+       "high": 14000,
+       "basis": "monthly_gross",
+       "net_low": 11156,
+       "net_high": 11156,
+       "source": "wuzzuf.net (Passionelle, New Cairo)",
+       "date": "2026-12"
+      }
+     ]
+    },
+    "survey": {
+     "present": true,
+     "role_id": "hr_specialist",
+     "survey": "JOBMASTER Annual Salary & Benefits Survey - Egypt 2024",
+     "edition_year": 2024,
+     "level_label": "Professional grade in the survey",
+     "sample": 33,
+     "row_id": "JM-0139-basic",
+     "locator": "sheet 'JM General Market Report 2024' row 148",
+     "net": {
+      "floor": 13941,
+      "central": 19043,
+      "ceiling": 22167
+     },
+     "gross": {
+      "floor": 17296,
+      "central": 24286,
+      "ceiling": 28210
+     },
+     "median_only": false,
+     "exception_label": null,
+     "evidence_state": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
+     "strength": {
+      "postings": null,
+      "sample": 33
+     }
+    }
+   },
+   "note": "SOURCED ANCHOR for L2. Suffix rule: this is the level for every -Specialist title."
+  },
+  {
+   "title": "HR Officer",
+   "family": "HR Operations & Generalist",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "Officer is used interchangeably with Specialist in Egyptian postings; same band."
+  },
+  {
+   "title": "HR Generalist",
+   "family": "HR Operations & Generalist",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": true,
+     "net_low": 8308,
+     "net_high": 23472,
+     "postings": 2,
+     "source": "employer-stated postings, 20 December 2026 search",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated posting, December 2026 search",
+     "postings_detail": [
+      {
+       "low": 25000,
+       "high": 30000,
+       "basis": "monthly_gross",
+       "net_low": 19597,
+       "net_high": 23472,
+       "source": "neojeen.com",
+       "date": "2026-11"
+      },
+      {
+       "low": 10000,
+       "high": 20000,
+       "basis": "monthly_gross",
+       "net_low": 8308,
+       "net_high": 15718,
+       "source": "neojeen.com",
+       "date": "2026-11"
+      }
+     ]
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "Generalist is a specialist-scope role in Egyptian SMEs, not a separate rung."
+  },
+  {
+   "title": "Recruitment Specialist",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": true,
+     "net_low": 11868,
+     "net_high": 23472,
+     "postings": 3,
+     "source": "employer-stated postings, 20 December 2026 search",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated posting, December 2026 search",
+     "postings_detail": [
+      {
+       "low": 25000,
+       "high": 30000,
+       "basis": "monthly_gross",
+       "net_low": 19597,
+       "net_high": 23472,
+       "source": "neojeen.com",
+       "date": "2026-12"
+      },
+      {
+       "low": 20000,
+       "high": 25000,
+       "basis": "monthly_gross",
+       "net_low": 15718,
+       "net_high": 19597,
+       "source": "neojeen.com",
+       "date": "2026-12"
+      },
+      {
+       "low": 15000,
+       "high": 27000,
+       "basis": "monthly_gross",
+       "net_low": 11868,
+       "net_high": 21147,
+       "source": "neojeen.com",
+       "date": "2026-11"
+      }
+     ]
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "His own example: same level as HR Specialist."
+  },
+  {
+   "title": "Talent Acquisition Specialist",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": true,
+     "net_low": 17000,
+     "net_high": 20000,
+     "postings": 1,
+     "source": "employer-stated postings, 20 December 2026 search",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated posting, December 2026 search",
+     "postings_detail": [
+      {
+       "low": 17000,
+       "high": 20000,
+       "basis": "monthly_net",
+       "net_low": 17000,
+       "net_high": 20000,
+       "source": "linkedin.com",
+       "date": "2025-12-16"
+      }
+     ]
+    },
+    "survey": {
+     "present": true,
+     "role_id": "ta_specialist",
+     "survey": "JOBMASTER Annual Salary & Benefits Survey - Egypt 2024",
+     "edition_year": 2024,
+     "level_label": "Professional grade in the survey",
+     "sample": 17,
+     "row_id": "JM-0164-basic",
+     "locator": "sheet 'JM General Market Report 2024' row 173",
+     "net": {
+      "floor": 14922,
+      "central": 16242,
+      "ceiling": 21219
+     },
+     "gross": {
+      "floor": 18676,
+      "central": 20529,
+      "ceiling": 27007
+     },
+     "median_only": false,
+     "exception_label": null,
+     "evidence_state": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
+     "strength": {
+      "postings": null,
+      "sample": 17
+     }
+    }
+   },
+   "note": "SOURCED ANCHOR, own band 8,308-11,868 net sits inside the L2 band; reconciled to HR Specialist (see note)."
+  },
+  {
+   "title": "Recruiter",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "The bare title companies actually post; specialist scope."
+  },
+  {
+   "title": "Talent Sourcing Specialist",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Campus Recruiter",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Employer Branding Specialist",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Personnel Specialist",
+   "family": "Personnel & Payroll",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "His own example: same level as HR Specialist."
+  },
+  {
+   "title": "Payroll Specialist",
+   "family": "Personnel & Payroll",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "His own example: same level as HR Specialist."
+  },
+  {
+   "title": "Payroll Accountant",
+   "family": "Personnel & Payroll",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "Often sits in Finance rather than HR; same band when HR-owned."
+  },
+  {
+   "title": "HR Operations Specialist",
+   "family": "Personnel & Payroll",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Social Insurance Specialist",
+   "family": "Personnel & Payroll",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "تأمينات / government-relations scope."
+  },
+  {
+   "title": "Compensation & Benefits Specialist",
+   "family": "Compensation & Benefits / Total Rewards",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "His own example: same level as HR Specialist."
+  },
+  {
+   "title": "Total Rewards Specialist",
+   "family": "Compensation & Benefits / Total Rewards",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "His own example: same level as HR Specialist."
+  },
+  {
+   "title": "C&B Analyst",
+   "family": "Compensation & Benefits / Total Rewards",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Job Evaluation Specialist",
+   "family": "Compensation & Benefits / Total Rewards",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HRIS Specialist",
+   "family": "HRIS & HR Analytics",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HRIS Analyst",
+   "family": "HRIS & HR Analytics",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HR Data Analyst",
+   "family": "HRIS & HR Analytics",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "L&D Specialist",
+   "family": "OD & L&D",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Training Specialist",
+   "family": "OD & L&D",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "OD Specialist",
+   "family": "OD & L&D",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Talent Management Specialist",
+   "family": "OD & L&D",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Performance Management Specialist",
+   "family": "Performance Management",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Employee Relations Specialist",
+   "family": "Employee Relations",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HR Compliance Specialist",
+   "family": "Employee Relations",
+   "level": "L2",
+   "level_code": "L2",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L2",
+     "net": {
+      "low": 7453,
+      "mid": 10800,
+      "high": 19597
+     },
+     "visibility_discount": 1.0,
+     "source": "level L2 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 5,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior HR Specialist",
+   "family": "HR Operations & Generalist",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior HR Generalist",
+   "family": "HR Operations & Generalist",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior Recruiter",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior Talent Acquisition Specialist",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior Personnel Specialist",
+   "family": "Personnel & Payroll",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior Payroll Specialist",
+   "family": "Personnel & Payroll",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": true,
+     "net_low": 35000,
+     "net_high": 35000,
+     "postings": 1,
+     "source": "employer-stated postings, 20 December 2026 search",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated posting, December 2026 search",
+     "postings_detail": [
+      {
+       "low": 35000,
+       "high": 35000,
+       "basis": "monthly_net",
+       "net_low": 35000,
+       "net_high": 35000,
+       "source": "linkedin.com (Egypt Workforce)",
+       "date": "2026-11-19"
+      }
+     ]
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior C&B Specialist",
+   "family": "Compensation & Benefits / Total Rewards",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior Total Rewards Analyst",
+   "family": "Compensation & Benefits / Total Rewards",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior HRIS Specialist",
+   "family": "HRIS & HR Analytics",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior HR Data Analyst",
+   "family": "HRIS & HR Analytics",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior OD Specialist",
+   "family": "OD & L&D",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior L&D Specialist",
+   "family": "OD & L&D",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior Performance Management Specialist",
+   "family": "Performance Management",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior Employee Relations Specialist",
+   "family": "Employee Relations",
+   "level": "L3",
+   "level_code": "L3",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L3",
+     "net": {
+      "low": 10037,
+      "mid": 14544,
+      "high": 26391
+     },
+     "visibility_discount": 1.0,
+     "source": "level L3 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HR Supervisor",
+   "family": "HR Operations & Generalist",
+   "level": "L4",
+   "level_code": "L4",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L4",
+     "net": {
+      "low": 13517,
+      "mid": 19587,
+      "high": 35541
+     },
+     "visibility_discount": 1.0,
+     "source": "level L4 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": true,
+     "net_low": 19597,
+     "net_high": 40000,
+     "postings": 2,
+     "source": "employer-stated postings, 20 December 2026 search",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated posting, December 2026 search",
+     "postings_detail": [
+      {
+       "low": 40000,
+       "high": 40000,
+       "basis": "monthly_net",
+       "net_low": 40000,
+       "net_high": 40000,
+       "source": "linkedin.com",
+       "date": "2026-10-22"
+      },
+      {
+       "low": 25000,
+       "high": 25000,
+       "basis": "monthly_gross",
+       "net_low": 19597,
+       "net_high": 19597,
+       "source": "linkedin.com",
+       "date": "2025-08-11"
+      }
+     ]
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HR Team Leader",
+   "family": "HR Operations & Generalist",
+   "level": "L4",
+   "level_code": "L4",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L4",
+     "net": {
+      "low": 13517,
+      "mid": 19587,
+      "high": 35541
+     },
+     "visibility_discount": 1.0,
+     "source": "level L4 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Recruitment Supervisor",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L4",
+   "level_code": "L4",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L4",
+     "net": {
+      "low": 13517,
+      "mid": 19587,
+      "high": 35541
+     },
+     "visibility_discount": 1.0,
+     "source": "level L4 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Recruitment Team Leader",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L4",
+   "level_code": "L4",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L4",
+     "net": {
+      "low": 13517,
+      "mid": 19587,
+      "high": 35541
+     },
+     "visibility_discount": 1.0,
+     "source": "level L4 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Talent Acquisition Lead",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L4",
+   "level_code": "L4",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L4",
+     "net": {
+      "low": 13517,
+      "mid": 19587,
+      "high": 35541
+     },
+     "visibility_discount": 1.0,
+     "source": "level L4 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "A verified TA Lead ad exists behind the TA Manager SME cell but its figure is not published in v1.0.2, so it cannot anchor this level."
+  },
+  {
+   "title": "Personnel Supervisor",
+   "family": "Personnel & Payroll",
+   "level": "L4",
+   "level_code": "L4",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L4",
+     "net": {
+      "low": 13517,
+      "mid": 19587,
+      "high": 35541
+     },
+     "visibility_discount": 1.0,
+     "source": "level L4 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Payroll Supervisor",
+   "family": "Personnel & Payroll",
+   "level": "L4",
+   "level_code": "L4",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L4",
+     "net": {
+      "low": 13517,
+      "mid": 19587,
+      "high": 35541
+     },
+     "visibility_discount": 1.0,
+     "source": "level L4 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Personnel Section Head",
+   "family": "Personnel & Payroll",
+   "level": "L4",
+   "level_code": "L4",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L4",
+     "net": {
+      "low": 13517,
+      "mid": 19587,
+      "high": 35541
+     },
+     "visibility_discount": 1.0,
+     "source": "level L4 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "Egyptian grade (رئيس قسم) sits between supervisor and manager; placed by scope, not by the -Head suffix."
+  },
+  {
+   "title": "L&D Supervisor",
+   "family": "OD & L&D",
+   "level": "L4",
+   "level_code": "L4",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L4",
+     "net": {
+      "low": 13517,
+      "mid": 19587,
+      "high": 35541
+     },
+     "visibility_discount": 1.0,
+     "source": "level L4 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "People Analytics Lead",
+   "family": "HRIS & HR Analytics",
+   "level": "L4",
+   "level_code": "L4",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L4",
+     "net": {
+      "low": 13517,
+      "mid": 19587,
+      "high": 35541
+     },
+     "visibility_discount": 1.0,
+     "source": "level L4 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HR Manager",
+   "family": "HR Leadership",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": true,
+     "net_low": 15718,
+     "net_high": 49893,
+     "postings": 2,
+     "source": "employer-stated postings, 20 December 2026 search",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated posting, December 2026 search",
+     "postings_detail": [
+      {
+       "low": 55000,
+       "high": 65000,
+       "basis": "monthly_gross",
+       "net_low": 42393,
+       "net_high": 49893,
+       "source": "neojeen.com",
+       "date": "2026-11"
+      },
+      {
+       "low": 20000,
+       "high": 25000,
+       "basis": "monthly_gross",
+       "net_low": 15718,
+       "net_high": 19597,
+       "source": "forasna.com",
+       "date": "2026-12"
+      }
+     ]
+    },
+    "survey": {
+     "present": true,
+     "role_id": "hr_manager",
+     "survey": "JOBMASTER Annual Salary & Benefits Survey - Egypt 2024",
+     "edition_year": 2024,
+     "level_label": "Manager grade, n=23 cut",
+     "sample": 23,
+     "row_id": "JM-0134-basic",
+     "locator": "sheet 'JM General Market Report 2024' row 143",
+     "net": {
+      "floor": 43227,
+      "central": 62007,
+      "ceiling": 104087
+     },
+     "gross": {
+      "floor": 55550,
+      "central": 80590,
+      "ceiling": 136696
+     },
+     "median_only": false,
+     "exception_label": null,
+     "evidence_state": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
+     "strength": {
+      "postings": null,
+      "sample": 23
+     }
+    }
+   },
+   "note": "SOURCED ANCHOR for L5."
+  },
+  {
+   "title": "Recruitment Manager",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": true,
+     "role_id": "recruitment_manager",
+     "survey": "JOBMASTER Annual Salary & Benefits Survey - Egypt 2024",
+     "edition_year": 2024,
+     "level_label": "Executive grade in the survey",
+     "sample": 6,
+     "row_id": "JM-0159-basic",
+     "locator": "sheet 'JM General Market Report 2024' row 168",
+     "net": {
+      "floor": 94362,
+      "central": 94362,
+      "ceiling": 94362
+     },
+     "gross": {
+      "floor": 123729,
+      "central": 123729,
+      "ceiling": 123729
+     },
+     "median_only": true,
+     "exception_label": "Best Practices Exception",
+     "evidence_state": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
+     "strength": {
+      "postings": null,
+      "sample": 6
+     }
+    }
+   },
+   "note": "SOURCED but survey-only: Executive grade, n=6, 94,362 net median, no verified ad. Title rule puts it here; its evidence is a grade above. See note."
+  },
+  {
+   "title": "Talent Acquisition Manager",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": true,
+     "role_id": "ta_manager",
+     "survey": "JOBMASTER Annual Salary & Benefits Survey - Egypt 2024",
+     "edition_year": 2024,
+     "level_label": "Executive grade in the survey - above the manager level of the ad band",
+     "sample": 6,
+     "row_id": "JM-0159-basic",
+     "locator": "sheet 'JM General Market Report 2024' row 168",
+     "net": {
+      "floor": 94362,
+      "central": 94362,
+      "ceiling": 94362
+     },
+     "gross": {
+      "floor": 123729,
+      "central": 123729,
+      "ceiling": 123729
+     },
+     "median_only": true,
+     "exception_label": "Best Practices Exception",
+     "evidence_state": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
+     "strength": {
+      "postings": null,
+      "sample": 6
+     }
+    }
+   },
+   "note": "SOURCED. SME cell derived from a TA Lead ad (no verified TA Manager ad); large cell is the same Executive-grade row, labelled Best Practices Exception."
+  },
+  {
+   "title": "HR Business Partner",
+   "family": "HRBP",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 17986,
+      "mid": 23740,
+      "high": 44904
+     },
+     "visibility_discount": 0.9,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": true,
+     "net_low": 23472,
+     "net_high": 38643,
+     "postings": 2,
+     "source": "employer-stated postings, 20 December 2026 search",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated posting, December 2026 search",
+     "postings_detail": [
+      {
+       "low": 30000,
+       "high": 50000,
+       "basis": "monthly_gross",
+       "net_low": 23472,
+       "net_high": 38643,
+       "source": "linkedin.com",
+       "date": "2025-12-27"
+      },
+      {
+       "low": 30000,
+       "high": 35000,
+       "basis": "monthly_gross",
+       "net_low": 23472,
+       "net_high": 27347,
+       "source": "linkedin.com",
+       "date": "2026-11-29"
+      }
+     ]
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row - ad-only"
+    }
+   },
+   "note": "SOURCED, single verified ad, no survey row - the weakest cell in the file. The file calls HRBP a parallel track, not a rung; it is placed here because its band sits inside the manager band."
+  },
+  {
+   "title": "Senior HRBP",
+   "family": "HRBP",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 17986,
+      "mid": 23740,
+      "high": 44904
+     },
+     "visibility_discount": 0.9,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "Same layer as HRBP; seniority shows in scope (business units covered), not in a separate band."
+  },
+  {
+   "title": "Payroll Manager",
+   "family": "Personnel & Payroll",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Personnel Manager",
+   "family": "Personnel & Payroll",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HR Operations Manager",
+   "family": "Personnel & Payroll",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Compensation & Benefits Manager",
+   "family": "Compensation & Benefits / Total Rewards",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Total Rewards Manager",
+   "family": "Compensation & Benefits / Total Rewards",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HRIS Manager",
+   "family": "HRIS & HR Analytics",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HR Analytics Manager",
+   "family": "HRIS & HR Analytics",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "L&D Manager",
+   "family": "OD & L&D",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Training Manager",
+   "family": "OD & L&D",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "OD Manager",
+   "family": "OD & L&D",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Talent Management Manager",
+   "family": "OD & L&D",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Performance Management Manager",
+   "family": "Performance Management",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Employee Relations Manager",
+   "family": "Employee Relations",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HR Compliance Manager",
+   "family": "Employee Relations",
+   "level": "L5",
+   "level_code": "L5",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L5",
+     "net": {
+      "low": 19985,
+      "mid": 26378,
+      "high": 49893
+     },
+     "visibility_discount": 1.0,
+     "source": "level L5 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 4,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior HR Manager",
+   "family": "HR Leadership",
+   "level": "L6",
+   "level_code": "L6",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L6",
+     "net": {
+      "low": 31346,
+      "mid": 41373,
+      "high": 78256
+     },
+     "visibility_discount": 1.0,
+     "source": "level L6 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Head of HR",
+   "family": "HR Leadership",
+   "level": "L6",
+   "level_code": "L6",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L6",
+     "net": {
+      "low": 31346,
+      "mid": 41373,
+      "high": 78256
+     },
+     "visibility_discount": 1.0,
+     "source": "level L6 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "In an SME this is often the top HR role (de facto director); in a large company it reports to the HR Director."
+  },
+  {
+   "title": "Head of Talent Acquisition",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L6",
+   "level_code": "L6",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L6",
+     "net": {
+      "low": 31346,
+      "mid": 41373,
+      "high": 78256
+     },
+     "visibility_discount": 1.0,
+     "source": "level L6 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": true,
+     "net_low": 105231,
+     "net_high": 119731,
+     "postings": 1,
+     "source": "employer-stated postings, 20 December 2026 search",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated posting, December 2026 search",
+     "postings_detail": [
+      {
+       "low": 140000,
+       "high": 160000,
+       "basis": "monthly_gross",
+       "net_low": 105231,
+       "net_high": 119731,
+       "source": "linkedin.com",
+       "date": "2026-12-06"
+      }
+     ]
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Head of Total Rewards",
+   "family": "Compensation & Benefits / Total Rewards",
+   "level": "L6",
+   "level_code": "L6",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L6",
+     "net": {
+      "low": 31346,
+      "mid": 41373,
+      "high": 78256
+     },
+     "visibility_discount": 1.0,
+     "source": "level L6 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Head of HR Operations",
+   "family": "Personnel & Payroll",
+   "level": "L6",
+   "level_code": "L6",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L6",
+     "net": {
+      "low": 31346,
+      "mid": 41373,
+      "high": 78256
+     },
+     "visibility_discount": 1.0,
+     "source": "level L6 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Head of People Analytics",
+   "family": "HRIS & HR Analytics",
+   "level": "L6",
+   "level_code": "L6",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L6",
+     "net": {
+      "low": 31346,
+      "mid": 41373,
+      "high": 78256
+     },
+     "visibility_discount": 1.0,
+     "source": "level L6 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Head of Learning & Development",
+   "family": "OD & L&D",
+   "level": "L6",
+   "level_code": "L6",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L6",
+     "net": {
+      "low": 31346,
+      "mid": 41373,
+      "high": 78256
+     },
+     "visibility_discount": 1.0,
+     "source": "level L6 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Head of Talent Management",
+   "family": "OD & L&D",
+   "level": "L6",
+   "level_code": "L6",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L6",
+     "net": {
+      "low": 31346,
+      "mid": 41373,
+      "high": 78256
+     },
+     "visibility_discount": 1.0,
+     "source": "level L6 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Head of Employee Relations",
+   "family": "Employee Relations",
+   "level": "L6",
+   "level_code": "L6",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L6",
+     "net": {
+      "low": 31346,
+      "mid": 41373,
+      "high": 78256
+     },
+     "visibility_discount": 1.0,
+     "source": "level L6 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Senior Manager, HR",
+   "family": "HR Leadership",
+   "level": "L6",
+   "level_code": "L6",
+   "status": "Estimated",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L6",
+     "net": {
+      "low": 31346,
+      "mid": 41373,
+      "high": 78256
+     },
+     "visibility_discount": 1.0,
+     "source": "level L6 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "estimated - derived from the level below by a stated factor, not a measured figure",
+     "strength": {
+      "postings": 0,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "HR Director",
+   "family": "HR Leadership",
+   "level": "L7",
+   "level_code": "L7",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L7",
+     "net": {
+      "low": 53643,
+      "mid": 64893,
+      "high": 112481
+     },
+     "visibility_discount": 1.0,
+     "source": "level L7 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 2,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": true,
+     "net_low": 119731,
+     "net_high": 163231,
+     "postings": 1,
+     "source": "employer-stated postings, 20 December 2026 search",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated posting, December 2026 search",
+     "postings_detail": [
+      {
+       "low": 160000,
+       "high": 220000,
+       "basis": "monthly_gross",
+       "net_low": 119731,
+       "net_high": 163231,
+       "source": "linkedin.com (HR Transformation Director)",
+       "date": "2026-12-15"
+      }
+     ]
+    },
+    "survey": {
+     "present": true,
+     "role_id": "hr_director",
+     "survey": "JOBMASTER Annual Salary & Benefits Survey - Egypt 2024",
+     "edition_year": 2024,
+     "level_label": "Executive grade in the survey",
+     "sample": 29,
+     "row_id": "JM-0130-basic",
+     "locator": "sheet 'JM General Market Report 2024' row 139",
+     "net": {
+      "floor": 152951,
+      "central": 188448,
+      "ceiling": 245036
+     },
+     "gross": {
+      "floor": 203924,
+      "central": 252885,
+      "ceiling": 330936
+     },
+     "median_only": false,
+     "exception_label": null,
+     "evidence_state": "modelled estimate - survey vintage 2024 carried to 2026 by a documented chain, not a measured 2026 figure",
+     "strength": {
+      "postings": null,
+      "sample": 29
+     }
+    }
+   },
+   "note": "SOURCED ANCHOR for L7."
+  },
+  {
+   "title": "Director of People",
+   "family": "HR Leadership",
+   "level": "L7",
+   "level_code": "L7",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L7",
+     "net": {
+      "low": 53643,
+      "mid": 64893,
+      "high": 112481
+     },
+     "visibility_discount": 1.0,
+     "source": "level L7 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 2,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "People Director",
+   "family": "HR Leadership",
+   "level": "L7",
+   "level_code": "L7",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L7",
+     "net": {
+      "low": 53643,
+      "mid": 64893,
+      "high": 112481
+     },
+     "visibility_discount": 1.0,
+     "source": "level L7 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 2,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": ""
+  },
+  {
+   "title": "Talent Acquisition Director",
+   "family": "Recruitment & Talent Acquisition",
+   "level": "L7",
+   "level_code": "L7",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L7",
+     "net": {
+      "low": 53643,
+      "mid": 64893,
+      "high": 112481
+     },
+     "visibility_discount": 1.0,
+     "source": "level L7 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 2,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": true,
+     "net_low": 105231,
+     "net_high": 141481,
+     "postings": 1,
+     "source": "employer-stated postings, 20 December 2026 search",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated posting, December 2026 search",
+     "postings_detail": [
+      {
+       "low": 140000,
+       "high": 190000,
+       "basis": "monthly_gross",
+       "net_low": 105231,
+       "net_high": 141481,
+       "source": "linkedin.com",
+       "date": "2026-12-15"
+      }
+     ]
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "Director suffix puts it here; no anchor of its own."
+  },
+  {
+   "title": "Total Rewards Director",
+   "family": "Compensation & Benefits / Total Rewards",
+   "level": "L7",
+   "level_code": "L7",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L7",
+     "net": {
+      "low": 53643,
+      "mid": 64893,
+      "high": 112481
+     },
+     "visibility_discount": 1.0,
+     "source": "level L7 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 2,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "Director suffix puts it here; no anchor of its own."
+  },
+  {
+   "title": "CHRO",
+   "family": "HR Leadership",
+   "level": "L7",
+   "level_code": "L7",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L7",
+     "net": {
+      "low": 53643,
+      "mid": 64893,
+      "high": 112481
+     },
+     "visibility_discount": 1.0,
+     "source": "level L7 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 2,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": true,
+     "net_low": 83481,
+     "net_high": 148731,
+     "postings": 1,
+     "source": "employer-stated postings, 20 December 2026 search",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated posting, December 2026 search",
+     "postings_detail": [
+      {
+       "low": 110000,
+       "high": 200000,
+       "basis": "monthly_gross",
+       "net_low": 83481,
+       "net_high": 148731,
+       "source": "linkedin.com",
+       "date": "2026-11-26"
+      }
+     ]
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "In large groups the CHRO sits above the HR Director; the ladder tops out at L7 so both share the level."
+  },
+  {
+   "title": "Chief People Officer",
+   "family": "HR Leadership",
+   "level": "L7",
+   "level_code": "L7",
+   "status": "Sourced",
+   "references": {
+    "level_band": {
+     "present": true,
+     "level": "L7",
+     "net": {
+      "low": 53643,
+      "mid": 64893,
+      "high": 112481
+     },
+     "visibility_discount": 1.0,
+     "source": "level L7 band, benchmark_v8 levels",
+     "date": "2026-12-20",
+     "evidence_state": "verified employer-stated ads, December 2026",
+     "strength": {
+      "postings": 2,
+      "sample": null
+     }
+    },
+    "market_observed": {
+     "present": false,
+     "postings": 0,
+     "evidence_state": "no observation",
+     "reason": "no employer-stated figure found for this title in the 20 December 2026 search; only the level band applies"
+    },
+    "survey": {
+     "present": false,
+     "evidence_state": "no observation",
+     "reason": "no survey row for this title"
+    }
+   },
+   "note": "Same as CHRO."
+  }
+ ],
+ "market_check": {
+  "L1": {
+   "postings_surfaced": 2,
+   "postings_with_employer_stated_figure": 0,
+   "observed_net_low": null,
+   "observed_net_high": null,
+   "derived_vs_observed": "no employer-stated figure found",
+   "search": "30 searches, 20 December 2026, employer-stated figures only"
+  },
+  "L2": {
+   "postings_surfaced": 56,
+   "postings_with_employer_stated_figure": 8,
+   "observed_net_low": 8308,
+   "observed_net_high": 23472,
+   "derived_vs_observed": "derived band sits INSIDE observed postings",
+   "search": "30 searches, 20 December 2026, employer-stated figures only"
+  },
+  "L3": {
+   "postings_surfaced": 10,
+   "postings_with_employer_stated_figure": 1,
+   "observed_net_low": 35000,
+   "observed_net_high": 35000,
+   "derived_vs_observed": "derived band sits BELOW observed postings",
+   "search": "30 searches, 20 December 2026, employer-stated figures only"
+  },
+  "L4": {
+   "postings_surfaced": 9,
+   "postings_with_employer_stated_figure": 2,
+   "observed_net_low": 19597,
+   "observed_net_high": 40000,
+   "derived_vs_observed": "derived band sits INSIDE observed postings",
+   "search": "30 searches, 20 December 2026, employer-stated figures only"
+  },
+  "L5": {
+   "postings_surfaced": 45,
+   "postings_with_employer_stated_figure": 4,
+   "observed_net_low": 15718,
+   "observed_net_high": 49893,
+   "derived_vs_observed": "derived band sits INSIDE observed postings",
+   "search": "30 searches, 20 December 2026, employer-stated figures only"
+  },
+  "L6": {
+   "postings_surfaced": 7,
+   "postings_with_employer_stated_figure": 1,
+   "observed_net_low": 105231,
+   "observed_net_high": 119731,
+   "derived_vs_observed": "derived band sits BELOW observed postings",
+   "search": "30 searches, 20 December 2026, employer-stated figures only"
+  },
+  "L7": {
+   "postings_surfaced": 10,
+   "postings_with_employer_stated_figure": 3,
+   "observed_net_low": 83481,
+   "observed_net_high": 163231,
+   "derived_vs_observed": "derived band sits BELOW observed postings",
+   "search": "30 searches, 20 December 2026, employer-stated figures only"
+  }
+ },
+ "level_rules": {
+  "ladder": "7 levels, entry to top: Assistant / Coordinator, Specialist, Senior Specialist, Supervisor / Team Lead, Manager, Senior Manager / Head, Director / CHRO",
+  "suffix_rule": "titles that end the same sit on the same level (Specialist with Specialist, Manager with Manager, Director with Director)",
+  "sourced": "a level is sourced when an approved anchor role sits on it",
+  "estimated": "a level is estimated when no anchor sits on it and its band is derived from the level below by the stated factor",
+  "segments": "the two segments are never merged; every level carries both, and ordering is enforced inside each segment only",
+  "visibility_discount": "a title clearly less posted than the other titles on its level is priced 10% under the level band, recorded in references.level_band.visibility_discount",
+  "wage_floor": "unchanged from v1.0.2: planning floor 8,500 gross / 7,240 net from 1 January 2027"
+ }
+}

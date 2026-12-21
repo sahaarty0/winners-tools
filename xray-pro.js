@@ -248,11 +248,12 @@
 
     function characterisation(company) {
       var ch = (company && company.characterisation) || null;
-      var names = ['size', 'ownership', 'sector', 'location'];
-      var labels = { size: 'Size', ownership: 'Ownership', sector: 'Sector', location: 'Location' };
+      var names = ['size', 'headcount', 'ownership', 'sector', 'location'];
+      var labels = { size: 'Size', headcount: 'Headcount', ownership: 'Ownership', sector: 'Sector', location: 'Location' };
       return names.map(function (k) {
         var a = ch && ch[k];
         var v = a && a.value && a.value !== 'null' ? String(a.value).replace(/_/g, ' ') : '';
+        if (k === 'headcount' && v && a.source) v = v + ' · source: ' + a.source;
         var st = a && a.status ? String(a.status) : '';
         var known = !!v && !/^\s*unknown\s*$/i.test(v) && !/^\s*unknown\s*$/i.test(st);
         return {
@@ -504,8 +505,9 @@
       var s = i.insurance;
       box.appendChild(bxLine('', 'Employee insurance share: ' + X.pct(s.employee) + ' of the insured wage'));
       box.appendChild(bxLine('', 'Employer insurance share: ' + X.pct(s.employer) + ' of the insured wage'));
-      if (s.cap != null) box.appendChild(bxLine('', 'Insured wage cap' + (s.capYear ? ' (' + s.capYear + ', used for the figures)' : '') + ': ' + fm(s.cap) + ' EGP / month'));
-      if (s.capNext) box.appendChild(bxLine('', 'Insured wage cap from 1 January ' + s.capNext.year + ': ' + fm(s.capNext.cap) + ' EGP / month, scheduled'));
+      if (s.cap != null) box.appendChild(bxLine('', 'Insured wage cap' + (s.capYear ? ' (' + s.capYear + ', used for the figures)' : '') + ': ' + fm(s.cap) + ' EGP / month' + (s.capInfo && s.capInfo.now && s.capInfo.now.status ? ' · ' + s.capInfo.now.status.charAt(0).toUpperCase() + s.capInfo.now.status.slice(1) : '')));
+      if (s.capInfo && s.capInfo.now && s.capInfo.now.basis) box.appendChild(bxLine('', s.capInfo.now.basis + '.'));
+      if (s.capInfo && s.capInfo.prev) box.appendChild(bxLine('', 'For comparison, the ' + s.capInfo.prev.year + ' cap was ' + fm(s.capInfo.prev.cap) + ' EGP / month.'));
       var d1 = el('details', 'xp-detail');
       d1.appendChild(el('summary', '', 'Breakdown by risk'));
       d1.appendChild(bxLine('', 'Employer: ' + s.employerParts.map(function (p) { return X.label(p[0]) + ' ' + X.pct(p[1]); }).join(' · ')));
@@ -1598,6 +1600,7 @@
         v = t.nodeValue;
       }
       if (/confirm/i.test(v)) { t.nodeValue = v.replace(/confirmed\s+company\s+salary/ig, 'Company-disclosed salary').replace(/a\s+confirmed\s+offer/ig, 'an offer').replace(/\bconfirmed\b/ig, 'verified'); v = t.nodeValue; }
+      if (/confidence\s*:\s*\d{1,3}\s*%/i.test(v)) { t.nodeValue = v.replace(/\s*confidence\s*:\s*\d{1,3}\s*%\s*(?:\((?:low|moderate|high)\))?\.?\s*/ig, ' ').replace(/^\s+/, ''); v = t.nodeValue; }
       if (v.length < 60 && /\d{1,3}\s*%/.test(v) && (/confidence|score|match|low|moderate|high/i.test(v) || /^\s*\d{1,3}\s*%\s*$/.test(v))) drop.push(t);
     }
     drop.forEach(function (n) { n.nodeValue = n.nodeValue.replace(/\s*[(\[]?\s*\d{1,3}\s*%\s*[)\]]?/g, '').replace(/\s*[•·-]\s*(low|moderate|high)\s*$/i, ''); });

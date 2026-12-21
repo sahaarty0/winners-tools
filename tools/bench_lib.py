@@ -16,11 +16,15 @@ def tax_annual(t):
         top=t if hi is None else min(t,hi)
         if top>lo: s+=(top-lo)*r
     return s
-def net(g,cap=16700,emp=.11):
+CAP=19300  # monthly insurable wage cap the file is computed on (2027, NOSI circular of 29 November 2026)
+EMP=0.115  # employee rate from 1 Jan 2027: old-age share 9.5 + end-of-service 1 + sickness 1
+def net(g,cap=None,emp=None):
+    cap=CAP if cap is None else cap
+    emp=EMP if emp is None else emp
     ins=emp*min(g,cap)
     return g-ins-tax_annual((g-ins)*12-EXEMPT)/12
 
-FLOOR_NET=7240
+FLOOR_NET=int(round(net(8500)))
 def derive_levels(a2,a5,a7):
     """a2,a5,a7: {seg:{floor,central,ceiling}} anchor nets. Returns dict L1..L7 -> seg -> band, plus factors."""
     out={};fac={}
