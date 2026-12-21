@@ -123,7 +123,9 @@
     var lv = IDX && IDX.levels[st.level];
     if (!lv) return { state: 'none', requested: requested, noData: true, text: NO_DATA, seg: {} };
     var t = st.title || null;
-    var refs = (t && t.references) || {};
+    /* the title's own band, discount and references apply only to an exact title; a nearest-title match takes the level's numbers */
+    var own = st.state === 'exact' && t ? t : null;
+    var refs = (own && own.references) || {};
     var lb = refs.level_band || {};
     var disc = num(lb.visibility_discount) || 1;
     var out = {
@@ -133,13 +135,13 @@
     };
     /* SME: the title's own band when it has one, else the level's. Large: the level's band. The two are never merged. */
     var smeBand = trio(lb.present && lb.net ? lb.net : (lv.net && lv.net.sme_local));
-    var largeBand = scaled(trio(lv.net && lv.net.large_multi), t ? disc : 1);
+    var largeBand = scaled(trio(lv.net && lv.net.large_multi), own ? disc : 1);
     out.seg.sme_local = smeBand ? { label: SEGS[0][1], net: smeBand, state: lb.evidence_state ? 'listed' : '' } : null;
     out.seg.large_multi = largeBand ? { label: SEGS[1][1], net: largeBand } : null;
     if (!out.seg.sme_local && !out.seg.large_multi) { out.noData = true; out.text = NO_DATA; }
     /* references that sit beside the number, each gated on its own present flag */
     var mo = refs.market_observed;
-    if (t) {
+    if (own) {
       out.market = mo && mo.present === true ? {
         present: true, low: num(mo.net_low), high: num(mo.net_high), postings: num(mo.postings) || 0, date: monthName(mo.date),
         detail: (mo.postings_detail || []).map(function (p) { return { low: num(p.net_low), high: num(p.net_high), source: clean(p.source), date: monthName(p.date) }; })
@@ -168,7 +170,7 @@
   function fromMatch(title, n) {
     var t = n.title ? exact(n.title) : null;
     var lv = (t && (t.level_code || t.level)) || n.level;
-    var reason = n.reason || (t ? 'Nearest title in the file: ' + t.title + '.' : 'No title in the file ends the same way; the level follows the last word of the title.');
+    var reason = n.reason || (t ? '' : 'No title in the file ends the same way; the level follows the last word of the title.');
     return view(title, { state: 'approx', title: t, level: lv, by: n.by || 'local', reason: clean(reason) });
   }
   function resolve(title, mapper) {
