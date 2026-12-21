@@ -148,20 +148,20 @@
    ],
    "retrieved": "2026-12-21",
    "display_note": "Information only, shown beside the salary. Employer share, employee share and income tax, each with its source and year. The tool must not compute cost-to-company from this and must not print a CTC figure.",
-   "rates_basis": "Rates from 1 January 2027: the old-age, disability and death share rises by half a point for each side (employee 9.5, employer 12.5), as the 2019 law schedules and as the NOSI circular of 29 November 2026 is reported to state. The other shares are unchanged. In 2026 the totals were employee 11 and employer 18.75.",
+   "rates_basis": "Rates from 1 January 2027: the old-age, disability and death share rises by half a point for each side (employee 9.5, employer 12.5), as Article 19 of the Social Insurance and Pensions Law (No. 148) schedules (one point every seven years, split equally, first step on 1 January 2027). The NOSI circular text itself was not read directly. The other shares are unchanged. In 2026 the totals were employee 11 and employer 18.75.",
    "cap_schedule": [
     {
      "year": 2027,
      "insurable_wage_cap_monthly": 19300,
      "insurable_wage_floor_monthly": 3200,
      "effective_from": "2027-01-01",
-     "status": "official",
-     "basis": "Circular of the Chairman of the National Organization for Social Insurance, dated 29 November 2026",
+     "status": "scheduled by Article 19 of the Social Insurance and Pensions Law (No. 148) and reported from the NOSI circular of 29 November 2026",
+     "basis": "Rates from Article 19; cap and floor from the 2026 limits uplifted by 15 percent (16,700 to 19,300 and 2,700 to 3,200), as reported",
      "sources": [
       "https://www.sog.eg/blog/payroll-system-insurable-wage-2027-egypt-social-insurance-test-cases",
       "https://www.elwatannews.com/news/details/8397469"
      ],
-     "source_note": "Cited from the circular and press reporting. The reporting gives no circular number, and the circular was not on the NOSI news page when retrieved."
+     "source_note": "The law text and the NOSI circular were not read directly. Rates and limits are taken from legal and payroll publications that cite Article 19 and the circular. No circular number is given, and the circular was not on the NOSI news page when retrieved."
     },
     {
      "year": 2026,
