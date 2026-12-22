@@ -252,6 +252,12 @@
       var p = el('p', 'xp-lead'); p.appendChild(rtl(X.NO_DATA)); h.appendChild(p);
       return [h];
     }
+    if (plan.mode === 'pending') {
+      var hp = el('div', 'xp-sec');
+      hp.appendChild(secTitle(role));
+      hp.appendChild(el('p', 'xp-lead', 'The title was not matched to the benchmark in time. No figure is shown.'));
+      return [hp];
+    }
     if (plan.mode === 'xb') return bxUnits(role, plan);
     var units = numbersUnitsOld(salary, role);
     if (plan.mode === 'old' && plan.view && X && units.length) {
@@ -438,6 +444,8 @@
     if (approxNote) { var mf = fact('Match', BX().APPROX); mf.lastChild.className += ' xp-rtl'; facts.appendChild(mf); }
     facts.appendChild(fact('Company', companyName));
     facts.appendChild(fact('Location', where));
+    var bfi = BX() && BX().fileInfo && BX().fileInfo();
+    if (bfi && bfi.version) facts.appendChild(fact('Benchmark file', 'version ' + bfi.version + (bfi.basisYear ? ', ' + bfi.basisYear + ' insurance basis' : '')));
     facts.appendChild(fact('Generated', niceDate(new Date())));
     facts.appendChild(fact('Prepared by', BRAND));
     var fb = XM.stateOf('feedback', { status: feedback.status, independent: feedback.independent_sources || 0 });

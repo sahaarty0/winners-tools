@@ -178,6 +178,14 @@
     if (now.state !== 'none' || now.unloaded || typeof mapper !== 'function') return Promise.resolve(now);
     return Promise.resolve(now);
   }
+  /* a title that is not in the file and could not be matched: no figure, never the local guess */
+  function unmapped(title) { return { state: 'none', requested: title, noData: true, text: NO_DATA, seg: {}, unmapped: true }; }
+  /* which file this is, for the report */
+  function fileInfo() {
+    if (!D) return null;
+    var si = D.conversion_table && D.conversion_table.social_insurance;
+    return { version: String(D.version || ''), generated: monthName(D.generated) || '', basisYear: si ? num(si.computed_on_cap_year) : null };
+  }
   /* try the AI mapper only for a title that is not in the file; whatever it returns must exist in the file */
   function upgrade(title, mapper) {
     var base = resolveNow(title);
@@ -239,7 +247,7 @@
 
   window.XRayBench = {
     NO_DATA: NO_DATA, APPROX: APPROX, NOT_CLASSIFIED: NOT_CLASSIFIED, SEGS: SEGS,
-    load: load, use: use, loaded: function () { return !!D; }, data: function () { return D; },
+    unmapped: unmapped, fileInfo: fileInfo, load: load, use: use, loaded: function () { return !!D; }, data: function () { return D; },
     norm: norm, exact: exact, nearest: nearest, resolveNow: resolveNow, resolve: resolve, upgrade: upgrade,
     info: info, levelText: levelText, label: function (k) { return LABEL[k] || String(k).replace(/_/g, ' '); }, pct: pct,
     titles: function () { return D ? D.titles.map(function (t) { return t.title; }) : []; },

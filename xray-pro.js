@@ -439,7 +439,13 @@
   }
   function bxRerender() {
     if (!STATE.result) return;
-    try { salaryTakeover(model(STATE.result)); renderComparison(); } catch (e) { /* the page stays as it was */ }
+    try {
+      var rm = model(STATE.result);
+      salaryTakeover(rm); renderComparison();
+      /* the Source & Confidence card reads the same plan as the block, so it is rebuilt with it */
+      var oc = document.getElementById('xp-evidence');
+      if (oc && oc.parentNode) oc.parentNode.replaceChild(evidenceCard(rm), oc);
+    } catch (e) { /* the page stays as it was */ }
   }
   function bxView(role) {
     var X = bxX();
@@ -447,13 +453,21 @@
     var key = X.norm(role);
     if (STATE.xb[key]) return STATE.xb[key];
     var v = X.resolveNow(role);
-    STATE.xb[key] = v;
-    if (v.state === 'approx' && !STATE.xbAsk[key]) {
-      STATE.xbAsk[key] = 1;
-      X.upgrade(role, bxMapper).then(function (nv) {
-        if (nv && nv.by === 'ai') { STATE.xb[key] = nv; bxRerender(); }
-      });
+    /* A title that is not in the file never shows the local guess. It stays pending until the mapper answers; if the mapper
+       fails or hits its time cap, no figure is shown at all. */
+    if (v.state === 'approx') {
+      var pend = { state: 'pending', requested: role, noData: false, pending: true, seg: {} };
+      STATE.xb[key] = pend;
+      if (!STATE.xbAsk[key]) {
+        STATE.xbAsk[key] = 1;
+        X.upgrade(role, bxMapper).then(function (nv) {
+          STATE.xb[key] = nv && nv.by === 'ai' ? nv : X.unmapped(role);
+          bxRerender();
+        });
+      }
+      return pend;
     }
+    STATE.xb[key] = v;
     return v;
   }
   function bxPick(b) {
@@ -470,8 +484,8 @@
     var X = bxX();
     if (!X || !role) return { mode: 'old', view: null };
     var v = bxView(role), pick = bxPick(b);
-    var oldTitle = b && b.available && b.match && b.match.matched_title ? X.norm(b.match.matched_title) : '';
-    if (v.state === 'exact' && oldTitle && X.norm(v.title) === oldTitle) return { mode: 'old', view: v, pick: pick };
+    /* The new file wins whenever the title is in it. The old layer is used only for a title the file does not know. */
+    if (v.state === 'pending') return { mode: 'pending', view: v, pick: pick };
     if (v.state === 'none') return b && b.available ? { mode: 'old', view: v, pick: pick } : { mode: 'nodata', view: v, pick: pick };
     return { mode: 'xb', view: v, pick: pick };
   }
@@ -500,6 +514,8 @@
     if (!i || (!i.insurance && !i.tax)) return null;
     var box = el('div', 'xp-info');
     box.appendChild(el('div', 'xp-cell-label', 'Insurance and tax · ' + i.year));
+    var fv = X.fileInfo && X.fileInfo();
+    if (fv && fv.version) box.appendChild(bxLine('', 'Benchmark file version ' + fv.version + (fv.generated ? ' · generated ' + fv.generated : '') + (fv.basisYear ? ' · figures computed on the ' + fv.basisYear + ' insurance basis' : '')));
     var fm = XM.fmt;
     if (i.insurance) {
       var s = i.insurance;
@@ -610,6 +626,11 @@
     if (info) wrap.appendChild(info);
     return wrap;
   }
+  function bxPending(v) {
+    var wrap = el('div', 'xp-bench xp-bx');
+    wrap.appendChild(el('div', 'xp-cell-none', 'Matching "' + v.requested + '" to the benchmark. No figure is shown until the match is done.'));
+    return wrap;
+  }
   function bxNoData(v) {
     var wrap = el('div', 'xp-bench xp-bx');
     wrap.appendChild(el('div', 'xp-cell-none xp-rtl', window.XRayBench.NO_DATA));
@@ -630,6 +651,7 @@
     var plan = bxPlan(role, b), X = bxX();
     if (!X || plan.mode === 'old' || !plan.view) return null;
     if (plan.mode === 'nodata') { row.segment = '—'; row.range = X.NO_DATA; row.state = 'Insufficient'; row.match = X.NO_DATA; row.byseg = []; return row; }
+    if (plan.mode === 'pending') { row.segment = '—'; row.range = 'Matching the title'; row.state = 'Pending'; row.match = 'Matching the title'; row.byseg = []; return row; }
     var v = plan.view, segs = bxSegs(v, plan.pick);
     row.segment = segs.map(function (k) { return v.seg[k].label; }).join('\n');
     row.range = segs.map(function (k) { return bxRange(v.seg[k].net) + ' net'; }).join('\n');
@@ -647,6 +669,7 @@
     var b = XM.benchmark(m.salary);
     var plan = bxPlan(bxRoleOf(m), b);
     if (plan.mode === 'xb') return bxNode(plan.view, plan.pick);
+    if (plan.mode === 'pending') return bxPending(plan.view);
     if (plan.mode === 'nodata') return bxNoData(plan.view);
     var wrap = el('div', 'xp-bench');
     if (!b.available) { wrap.insertBefore(el('div', 'xp-cell-none', b.message), wrap.firstChild); return wrap; }
@@ -1018,7 +1041,17 @@
     row('Company characterisation', known ? (known >= 2 ? 'Estimated' : 'Single source') : 'Insufficient',
       known ? chs.map(function (a) { return a.label + ': ' + a.value + ' (' + a.status + ')'; }).join(' · ') : 'الشركة غير مصنفة');
     var b = XM.benchmark(m.salary);
-    if (b.available) b.cells.forEach(function (c) {
+    var bplan = bxPlan(bxRoleOf(m), b), bX = bxX(), fi = bX && bX.fileInfo && bX.fileInfo();
+    if (bplan.mode === 'xb') {
+      var bv = bplan.view;
+      bxSegs(bv, bplan.pick).forEach(function (k) {
+        row('Benchmark · ' + bv.seg[k].label, bxCap(bv.levelStatus),
+          'Winners benchmark, level ' + bX.levelText(bv) + (bv.state === 'approx' ? ', nearest match' : '') +
+          (fi && fi.version ? ' · file version ' + fi.version : '') + '.');
+      });
+    } else if (bplan.mode === 'pending') row('Benchmark', 'Pending', 'Matching the title to the benchmark. No figure is shown until the match is done.');
+    else if (bplan.mode === 'nodata') row('Benchmark', 'Insufficient', bX.NO_DATA);
+    else if (b.available) b.cells.forEach(function (c) {
       row('Benchmark · ' + c.segLabel, c.present ? c.state : 'Insufficient',
         c.present ? ('Compiled benchmark data, ' + (/^adjusted/.test(c.shown || '') ? c.shown : 'updated ' + (c.shown || '')) + '.') : c.note);
     }); else row('Benchmark', 'Insufficient', b.message);
